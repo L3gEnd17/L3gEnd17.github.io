@@ -1,386 +1,908 @@
 {
   "id": "syntra",
   "name": "§YNTRA",
-  "alias": "Falling Stars",
+  "tagline": "A modular Discord bot powering leveling, server boosts, multi-category logging, counting games, birthdays, real-time YouTube alerts, and party games.",
+  "prefix": "fs",
   "role": "Built for §tarVerse ✨",
-  "tagline": "An all-in-one modular community and utility bot built for the §tarVerse ✨ gaming server—powering deep XP leveling, 6-category server logging, math-aware counting streaks, timezone birthdays, instant YouTube alerts, party games, and server boost perks.",
-  "prefix": "fs ",
   "version": "1.0.0",
-  "updatedAt": "2026-12-18",
-  "accent": "sky",
-  "order": 2,
-  "slashSupport": true,
-  "heroSummary": "Modular community suite powering Leveling, 6-category Logging, Counting, Birthdays, instant YouTube WebSub alerts, Truth or Dare, and Server Boosts.",
-  "summaryLine": "Commands: Slash / & Prefix fs  · Home Community: §tarVerse ✨ · Persistence: PostgreSQL (automatic guild cleanup on removal)",
+  "updatedAt": "2026-12-18T17:52:20Z",
   "links": {
-    "serverName": "§tarVerse ✨",
-    "serverInvite": "https://discord.gg/ytB2JQSY"
+    "developer": "https://discord.com/users/882310881793437737",
+    "community": "https://discord.gg/ytB2JQSY",
+    "support": "https://buymeacoffee.com/L3gEnd"
   },
   "highlights": [
-    "Message, voice (anti-AFK mute/deaf checked), and reaction XP leveling with role rewards, multipliers, and automated Top-10 recaps.",
-    "6-category server logging with audit-log attribution, Jump to Message links, and ignore filters—without archiving message text in the database.",
-    "Counting games with per-user matching styles, AST math expressions, milestone saves, and streak protection timeouts.",
-    "Timezone-aware birthdays, instant YouTube WebSub/RSS upload alerts with Shorts controls, Truth or Dare with Secret Paranoia 50/50 flips, and server boost perks."
-  ],
-  "modules": [
-    {
-      "id": "leveling",
-      "name": "Leveling & XP",
-      "commandGroup": "/level · fs level",
-      "summary": "Message, voice (with anti-AFK mute/deaf checks), and reaction XP with effort bonuses, Linear/Quadratic/Flat curves, and automated recaps.",
-      "highlights": [
-        "Stack or replace Role Rewards plus automatic #1 leaderboard role",
-        "Role, channel, and global XP multipliers with No-XP ignore filters & caps",
-        "Weekly, Monthly, and Custom Top-10 Highlights recaps"
-      ]
-    },
-    {
-      "id": "logging",
-      "name": "6-Category Server Logging",
-      "commandGroup": "/log · fs log",
-      "summary": "Granular routing across six independent event streams with audit-log attribution and Jump to Message links—without archiving message text in the database.",
-      "highlights": [
-        "join_leave (invite attribution & new-account age warnings) and moderation (audit-log attribution)",
-        "messages (edits, deletes & bulk delete transcripts), members, server updates & voice activity",
-        "Dedicated ignore lists for channels, categories, roles, bots, and automated role changes"
-      ]
-    },
-    {
-      "id": "counting",
-      "name": "Counting Games",
-      "commandGroup": "/count · fs count",
-      "summary": "Per-player matching styles and optional AST math expressions paired with streak protection and milestone chance awards.",
-      "highlights": [
-        "Per-user Number Only, Start of Message, or Anywhere matching + math (2+2, 2³)",
-        "Milestone and recurring chance saves plus streak_protection_limit (1m timeout + DM without resetting count)",
-        "Personal best records, failure roles, edit/delete warnings, and streak leaderboards"
-      ]
-    },
-    {
-      "id": "birthdays",
-      "name": "Timezone Birthdays",
-      "commandGroup": "/birthday · fs bday",
-      "summary": "Timezone-aware celebration scheduler supporting IANA zones and UTC offsets, custom announcement templates, and leap-year handling.",
-      "highlights": [
-        "Configurable daily greeting hour and minute per channel",
-        "Dynamic {mention}, {user}, and {age} templates plus optional alert role pings",
-        "Upcoming birthday queue (/birthday next) and visual preview testing"
-      ]
-    },
-    {
-      "id": "youtube",
-      "name": "Instant YouTube Alerts",
-      "commandGroup": "/yt · fs yt",
-      "summary": "Real-time YouTube WebSub push notifications paired with RSS polling backup, channel-level Shorts controls, and custom ping templates.",
-      "highlights": [
-        "Include or exclude YouTube Shorts globally or per tracked creator",
-        "Per-channel role ping overrides and custom message tags ({channel}, {title}, {url}, {type})",
-        "Instant upload preview (/yt test) and manual sync check (/yt check)"
-      ]
-    },
-    {
-      "id": "truthordare",
-      "name": "Truth or Dare & Secret Paranoia",
-      "commandGroup": "/tod · /truth · /paranoia",
-      "summary": "Interactive party game suite featuring button controls, age-rating guardrails, anti-repeat decks, and Secret Paranoia coin flips.",
-      "highlights": [
-        "Secret Paranoia (@member): private ephemeral peek followed by a 50/50 Heads/Tails reveal flip",
-        "PG, PG-13, R (NSFW channels only), and Any ratings plus custom per-channel prompts",
-        "Player stats tracking, per-user cooldowns, and reshuffle controls"
-      ]
-    },
-    {
-      "id": "boost",
-      "name": "Server Boosts & Perks",
-      "commandGroup": "/boost · fs boost",
-      "summary": "Automated boost announcements, unboost alerts, booster thank-you DMs, and automatic reward role synchronization.",
-      "highlights": [
-        "Custom public embeds, thank-you DMs, and tier progress tracker (/boost info)",
-        "Role sync command (/boost sync) to keep active booster rewards accurate",
-        "Test simulation modes for boost, unboost, and DM payloads"
-      ]
-    }
+    "Interactive /setup dashboard and permission-aware /help browser",
+    "Message, voice, and reaction XP leveling with role rewards, multipliers, and Highlights recaps",
+    "Customizable server boost & unboost announcements, thank-you DMs, reward roles, and /boost test",
+    "6-category server logging with audit-log attribution, invite tracking, and ignore filters",
+    "Strict or casual counting games with math expressions, streaks, milestones, and chance rules",
+    "Timezone-aware daily birthday greetings with customizable templates and alert roles",
+    "Real-time YouTube WebSub upload & Shorts notifications with automatic RSS fallback",
+    "Truth or Dare, Would You Rather, Never Have I Ever, and Paranoia with custom prompts"
   ],
   "commands": [
     {
       "name": "/setup",
-      "prefix": "fs setup",
-      "category": "Core & Admin",
-      "scope": "Manage Server",
-      "description": "Open the interactive Server Setup Hub to toggle modules and launch config panels."
+      "category": "Admin & Setup",
+      "scope": "Server",
+      "description": "Open the interactive server setup & feature status hub."
     },
     {
       "name": "/reset",
-      "prefix": "fs reset",
-      "category": "Core & Admin",
-      "scope": "Manage Server",
-      "description": "Permanently wipe all stored bot configurations and feature data for the server (with confirmation)."
+      "category": "Admin & Setup",
+      "scope": "Server",
+      "description": "Reset all bot data for this server (asks for confirmation)."
     },
     {
       "name": "/help",
-      "prefix": "fs help",
-      "category": "Core & Admin",
-      "scope": "All Members",
-      "description": "Open the permission-aware dropdown command guide covering every module."
-    },
-    {
-      "name": "/ping",
-      "prefix": "fs ping",
-      "category": "Core & Admin",
-      "scope": "All Members",
-      "description": "Check current bot gateway latency."
+      "category": "General",
+      "scope": "Global",
+      "description": "View all available bot commands."
     },
     {
       "name": "/hello",
-      "prefix": "fs hello",
-      "category": "Core & Admin",
-      "scope": "All Members",
-      "description": "Greet Falling Stars (§YNTRA)."
+      "category": "General",
+      "scope": "Global",
+      "description": "Greet the bot."
     },
     {
-      "name": "/say <text>",
-      "prefix": "fs say <text>",
-      "category": "Core & Admin",
-      "scope": "All Members",
-      "description": "Send a custom message through the bot in the current channel."
+      "name": "/ping",
+      "category": "General",
+      "scope": "Global",
+      "description": "Check the bot's latency."
     },
     {
-      "name": "/level rank [member]",
-      "prefix": "fs level rank [member]",
+      "name": "/say",
+      "category": "General",
+      "scope": "Global",
+      "description": "Make the bot send a message."
+    },
+    {
+      "name": "/level help",
       "category": "Leveling",
-      "scope": "All Members",
-      "description": "Inspect rank, level progress, text/voice/reaction XP breakdown, and active multipliers."
+      "scope": "Server",
+      "description": "List leveling commands."
     },
     {
-      "name": "/level leaderboard [period]",
-      "prefix": "fs level leaderboard [period]",
+      "name": "/level config",
       "category": "Leveling",
-      "scope": "All Members",
-      "description": "View server XP leaderboards across all-time, weekly, or monthly rankings."
+      "scope": "Server",
+      "description": "Open interactive leveling dashboard."
+    },
+    {
+      "name": "/level rank",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "View a member's rank card."
+    },
+    {
+      "name": "/level leaderboard",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "View server XP leaderboard."
     },
     {
       "name": "/level rewards",
-      "prefix": "fs level rewards",
       "category": "Leveling",
-      "scope": "All Members",
-      "description": "View configured level milestone role rewards and #1 leaderboard role."
+      "scope": "Server",
+      "description": "View level role rewards."
     },
     {
       "name": "/level boosters",
-      "prefix": "fs level boosters",
       "category": "Leveling",
-      "scope": "All Members",
-      "description": "List all active server, role, and channel XP multipliers."
+      "scope": "Server",
+      "description": "View active XP multipliers."
     },
     {
-      "name": "/level config [section]",
-      "prefix": "fs level config [section]",
+      "name": "/level info",
       "category": "Leveling",
-      "scope": "Manage Server",
-      "description": "Launch the interactive leveling UI to tune text/voice/reaction XP, curves, highlights & limits."
+      "scope": "Server",
+      "description": "View leveling overview."
     },
     {
-      "name": "/level highlights <weekly|monthly|custom|post|reset>",
-      "prefix": "fs level highlights <...>",
+      "name": "/level enable",
       "category": "Leveling",
-      "scope": "Manage Server",
-      "description": "Configure scheduled Top-10 Highlights recaps or post a live snapshot immediately."
+      "scope": "Server",
+      "description": "Enable leveling."
     },
     {
-      "name": "/level reward <add|remove|mode|firstplace|sync>",
-      "prefix": "fs level reward <...>",
+      "name": "/level disable",
       "category": "Leveling",
-      "scope": "Manage Server",
-      "description": "Manage level role milestones, stack/replace mode, #1 role, and full member role sync."
+      "scope": "Server",
+      "description": "Pause leveling (keeps XP)."
     },
     {
-      "name": "/level xp <add|remove|set|setlevel|reset>",
-      "prefix": "fs level xp <...>",
+      "name": "/level reset",
       "category": "Leveling",
-      "scope": "Manage Server",
-      "description": "Directly adjust or reset a member’s XP or level."
+      "scope": "Server",
+      "description": "Wipe all server XP."
     },
     {
-      "name": "/log config [section]",
-      "prefix": "fs log config [section]",
+      "name": "/level text status",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Text XP toggle, mode & cooldown."
+    },
+    {
+      "name": "/level text rates",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Text XP min/max & per-word rates."
+    },
+    {
+      "name": "/level text channels",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Toggle XP in threads, forums & VC chats."
+    },
+    {
+      "name": "/level voice rates",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Voice XP toggle, range & interval."
+    },
+    {
+      "name": "/level voice rules",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Voice XP min members & AFK filters."
+    },
+    {
+      "name": "/level reaction rates",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Reaction XP toggle, range & cooldown."
+    },
+    {
+      "name": "/level reaction rules",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Reaction XP recipient & self-react."
+    },
+    {
+      "name": "/level effort",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Effort Bonus XP settings."
+    },
+    {
+      "name": "/level curve",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "XP curve & global multiplier."
+    },
+    {
+      "name": "/level announce setup",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Announcement mode, channel & interval."
+    },
+    {
+      "name": "/level announce toggles",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Toggle level-up & reward messages."
+    },
+    {
+      "name": "/level announce message",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Customize announcement templates."
+    },
+    {
+      "name": "/level highlights weekly",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Configure Weekly Top-10 Highlights."
+    },
+    {
+      "name": "/level highlights monthly",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Monthly Highlights settings."
+    },
+    {
+      "name": "/level highlights custom",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Custom Highlights settings."
+    },
+    {
+      "name": "/level highlights post",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Post an in-progress Top-10 Highlights recap immediately."
+    },
+    {
+      "name": "/level highlights reset",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Reset Highlights schedule overrides back to defaults."
+    },
+    {
+      "name": "/level reward add",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Add a level role reward."
+    },
+    {
+      "name": "/level reward remove",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Remove a role reward."
+    },
+    {
+      "name": "/level reward mode",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Set role stack/replace mode."
+    },
+    {
+      "name": "/level reward firstplace",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Set the role automatically given to the #1 member."
+    },
+    {
+      "name": "/level reward clearfirstplace",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Remove the #1 leaderboard role configuration."
+    },
+    {
+      "name": "/level reward sync",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Re-sync level role rewards for all ranked members."
+    },
+    {
+      "name": "/level multiplier set",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Set role/channel XP multiplier."
+    },
+    {
+      "name": "/level multiplier remove",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Remove role/channel multiplier."
+    },
+    {
+      "name": "/level multiplier mode",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Set multiplier stacking mode."
+    },
+    {
+      "name": "/level ignore add",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Add to No-XP list."
+    },
+    {
+      "name": "/level ignore remove",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Remove from No-XP list."
+    },
+    {
+      "name": "/level ignore list",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "List No-XP channels & roles."
+    },
+    {
+      "name": "/level xp add",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Add XP to a member."
+    },
+    {
+      "name": "/level xp remove",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Remove XP from a member."
+    },
+    {
+      "name": "/level xp set",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Set a member's total XP."
+    },
+    {
+      "name": "/level xp setlevel",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Set a member's level."
+    },
+    {
+      "name": "/level xp addlevel",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Add levels to a member."
+    },
+    {
+      "name": "/level xp removelevel",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Remove levels from a member."
+    },
+    {
+      "name": "/level xp reset",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "Reset a member's XP."
+    },
+    {
+      "name": "/level limits",
+      "category": "Leveling",
+      "scope": "Server",
+      "description": "XP caps & reset-on-leave."
+    },
+    {
+      "name": "/boost info",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "View server boost progress, boosters, tier perks & quick actions."
+    },
+    {
+      "name": "/boost boosters",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "View all members currently boosting this server."
+    },
+    {
+      "name": "/boost config",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Open the interactive server boost notifications config panel."
+    },
+    {
+      "name": "/boost enable",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Enable server boost notifications & reward roles."
+    },
+    {
+      "name": "/boost disable",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Pause server boost notifications (keeps all settings)."
+    },
+    {
+      "name": "/boost channel",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Set or clear the public boost announcement channel."
+    },
+    {
+      "name": "/boost test",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Simulate a boost announcement, unboost alert, or thank-you DM."
+    },
+    {
+      "name": "/boost sync",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Sync configured booster reward roles for all current boosters."
+    },
+    {
+      "name": "/boost reset",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Reset all boost notification settings (asks for confirmation)."
+    },
+    {
+      "name": "/boost help",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Show all server boost commands and message placeholders."
+    },
+    {
+      "name": "/log config",
       "category": "Server Logging",
-      "scope": "Manage Server",
-      "description": "Open the interactive server logging panel for routing, categories, and filters."
+      "scope": "Server",
+      "description": "Open the interactive server logging settings panel."
     },
     {
-      "name": "/log channel <default|category> [channel]",
-      "prefix": "fs log channel <...>",
+      "name": "/log info",
       "category": "Server Logging",
-      "scope": "Manage Server",
-      "description": "Set the default log channel or route individual categories (messages, moderation, voice, etc.)."
+      "scope": "Server",
+      "description": "View current server logging overview and quick actions."
     },
     {
-      "name": "/log enable [category] · /log disable [category]",
-      "prefix": "fs log enable · fs log disable",
+      "name": "/log enable",
       "category": "Server Logging",
-      "scope": "Manage Server",
-      "description": "Enable or pause server logging globally or per category (all or single category)."
+      "scope": "Server",
+      "description": "Enable server logging or a specific log category."
     },
     {
-      "name": "/log ignore <add|remove|bots|clear>",
-      "prefix": "fs log ignore <...>",
+      "name": "/log disable",
       "category": "Server Logging",
-      "scope": "Manage Server",
-      "description": "Exclude channels, categories, roles, bot activity, or automated bot role changes from logs."
+      "scope": "Server",
+      "description": "Pause server logging or disable a specific log category."
     },
     {
-      "name": "/log info · /log test [category] · /log reset",
-      "prefix": "fs log info · fs log test",
+      "name": "/log channel",
       "category": "Server Logging",
-      "scope": "Manage Server",
-      "description": "Inspect channel permissions and routing, dispatch test embeds, or reset logging config."
+      "scope": "Server",
+      "description": "Set the default log channel or route a specific category."
     },
     {
-      "name": "/count addchannel · /count removechannel",
-      "prefix": "fs count addchannel · fs count removechannel",
+      "name": "/log ignore add",
+      "category": "Server Logging",
+      "scope": "Server",
+      "description": "Ignore a channel, category, or role from logging."
+    },
+    {
+      "name": "/log ignore remove",
+      "category": "Server Logging",
+      "scope": "Server",
+      "description": "Stop ignoring a channel, category, or role."
+    },
+    {
+      "name": "/log ignore bots",
+      "category": "Server Logging",
+      "scope": "Server",
+      "description": "Configure whether bot activity or bot role changes are ignored."
+    },
+    {
+      "name": "/log ignore clear",
+      "category": "Server Logging",
+      "scope": "Server",
+      "description": "Clear all ignored channels and roles."
+    },
+    {
+      "name": "/log test",
+      "category": "Server Logging",
+      "scope": "Server",
+      "description": "Send a test log embed to verify routing and permissions."
+    },
+    {
+      "name": "/log reset",
+      "category": "Server Logging",
+      "scope": "Server",
+      "description": "Reset all server logging settings (asks for confirmation)."
+    },
+    {
+      "name": "/log help",
+      "category": "Server Logging",
+      "scope": "Server",
+      "description": "Show all server logging commands and categories."
+    },
+    {
+      "name": "/count help",
       "category": "Counting",
-      "scope": "Manage Channels",
-      "description": "Enable or remove a channel for counting games."
+      "scope": "Channel",
+      "description": "View all available counting commands."
     },
     {
       "name": "/count config",
-      "prefix": "fs count config",
       "category": "Counting",
-      "scope": "Manage Channels",
-      "description": "Configure failure roles, chance rules, edit/delete alerts, and streak protection visually."
+      "scope": "Channel",
+      "description": "Open the interactive counting settings panel for this channel."
     },
     {
-      "name": "/count prefs · /count mode · /count expressions",
-      "prefix": "fs count prefs · fs count mode",
+      "name": "/count prefs",
       "category": "Counting",
-      "scope": "All Members",
-      "description": "Set personal matching style (Number Only, Start, Anywhere) and toggle AST math expressions."
+      "scope": "Channel",
+      "description": "Configure your personal counting preferences interactively."
     },
     {
-      "name": "/count chance <view|set|add|remove|every|reset>",
-      "prefix": "fs count chance <...>",
+      "name": "/count addchannel",
       "category": "Counting",
-      "scope": "Manage Channels",
-      "description": "Manage milestone and recurring interval numbers that award mistake-saving chances."
+      "scope": "Channel",
+      "description": "Add this channel as a counting channel."
     },
     {
-      "name": "/count streakprotection <view|set|disable>",
-      "prefix": "fs count streakprotection <...>",
+      "name": "/count removechannel",
       "category": "Counting",
-      "scope": "Manage Channels",
-      "description": "Protect active streaks with a 1-minute timeout + DM warning instead of breaking the chain."
+      "scope": "Channel",
+      "description": "Remove this channel from counting."
     },
     {
-      "name": "/count info · /count leaderboard [page]",
-      "prefix": "fs count info · fs count lb",
+      "name": "/count setrole",
       "category": "Counting",
-      "scope": "All Members",
-      "description": "Check next expected number, personal best, active rules, and channel streak leaderboard."
+      "scope": "Channel",
+      "description": "Set failure role for this channel."
     },
     {
-      "name": "/birthday addchannel · /birthday removechannel",
-      "prefix": "fs bday addchannel · fs bday removechannel",
+      "name": "/count removerole",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Remove failure role for this channel."
+    },
+    {
+      "name": "/count chance view",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "View chance rules for this channel."
+    },
+    {
+      "name": "/count chance set",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Replace milestone numbers that award a chance."
+    },
+    {
+      "name": "/count chance add",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Add milestone numbers that award a chance."
+    },
+    {
+      "name": "/count chance remove",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Remove milestone numbers from chance awards."
+    },
+    {
+      "name": "/count chance every",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Award a chance every N counts (0 to disable)."
+    },
+    {
+      "name": "/count chance reset",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Clear all chance milestones, intervals, and stored chances."
+    },
+    {
+      "name": "/count streakprotection view",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "View the current streak protection limit."
+    },
+    {
+      "name": "/count streakprotection set",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Set the personal streak protection limit."
+    },
+    {
+      "name": "/count streakprotection disable",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Disable streak protection for this channel."
+    },
+    {
+      "name": "/count expressions",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Allow or disallow math expressions for your own counts."
+    },
+    {
+      "name": "/count mode",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Choose how your messages are matched when counting."
+    },
+    {
+      "name": "/count info",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "Get information about this channel."
+    },
+    {
+      "name": "/count leaderboard",
+      "category": "Counting",
+      "scope": "Channel",
+      "description": "View the streak leaderboard for this counting channel."
+    },
+    {
+      "name": "/birthday help",
       "category": "Birthdays",
-      "scope": "Manage Channels",
-      "description": "Designate or remove a birthday announcement channel."
+      "scope": "Channel",
+      "description": "View all available birthday commands."
     },
     {
-      "name": "/birthday add <date> [member] · /birthday remove [member]",
-      "prefix": "fs bday add <date> · fs bday remove",
+      "name": "/birthday config",
       "category": "Birthdays",
-      "scope": "All Members",
-      "description": "Save or delete your birthday (admins can manage birthdays for other members)."
+      "scope": "Channel",
+      "description": "Open the interactive birthday settings panel for this channel."
     },
     {
-      "name": "/birthday list · /birthday next · /birthday info",
-      "prefix": "fs bday list · fs bday next",
+      "name": "/birthday addchannel",
       "category": "Birthdays",
-      "scope": "All Members",
-      "description": "Browse all saved birthdays, see the next celebration countdown, or view channel settings."
+      "scope": "Channel",
+      "description": "Add this channel as a birthday channel."
     },
     {
-      "name": "/birthday timezone <tz> · /birthday time <HH:MM> · /birthday message [text]",
-      "prefix": "fs bday config",
+      "name": "/birthday removechannel",
       "category": "Birthdays",
-      "scope": "Manage Channels",
-      "description": "Set timezone (IANA/UTC offset), daily greeting time, ping role, custom template, or run /birthday test."
+      "scope": "Channel",
+      "description": "Remove this channel from birthday tracking."
     },
     {
-      "name": "/yt addchannel · /yt removechannel · /yt config",
-      "prefix": "fs yt addchannel · fs yt config",
+      "name": "/birthday add",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Add or update a birthday in this channel."
+    },
+    {
+      "name": "/birthday remove",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Remove a saved birthday from this channel."
+    },
+    {
+      "name": "/birthday list",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "List all saved birthdays in this channel."
+    },
+    {
+      "name": "/birthday next",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Show the next upcoming birthday in this channel."
+    },
+    {
+      "name": "/birthday timezone",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Set the timezone for birthday greetings in this channel."
+    },
+    {
+      "name": "/birthday time",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Set the daily greeting time for this channel."
+    },
+    {
+      "name": "/birthday message",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "View or customize the birthday greeting message."
+    },
+    {
+      "name": "/birthday setrole",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Set an optional alert role to ping on birthday announcements."
+    },
+    {
+      "name": "/birthday removerole",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Remove the birthday alert ping role for this channel."
+    },
+    {
+      "name": "/birthday test",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Preview how a birthday announcement embed looks in this channel."
+    },
+    {
+      "name": "/birthday info",
+      "category": "Birthdays",
+      "scope": "Channel",
+      "description": "Get birthday configuration and summary for this channel."
+    },
+    {
+      "name": "/yt help",
       "category": "YouTube Alerts",
-      "scope": "Manage Channels",
-      "description": "Enable a channel for YouTube alerts and open its interactive configuration panel."
+      "scope": "Channel",
+      "description": "View all available YouTube commands."
     },
     {
-      "name": "/yt add <channel> [role] [shorts] [message] · /yt remove <channel>",
-      "prefix": "fs yt add <channel> · fs yt remove",
+      "name": "/yt config",
       "category": "YouTube Alerts",
-      "scope": "Manage Channels",
-      "description": "Follow or unfollow YouTube handles, URLs, or channel IDs with per-creator overrides."
+      "scope": "Channel",
+      "description": "Open the interactive YouTube settings panel for this channel."
     },
     {
-      "name": "/yt shorts <on|off> [channel] · /yt setrole <role> [channel]",
-      "prefix": "fs yt shorts · fs yt setrole",
+      "name": "/yt addchannel",
       "category": "YouTube Alerts",
-      "scope": "Manage Channels",
-      "description": "Control Shorts inclusion and alert ping roles at channel default or creator level."
+      "scope": "Channel",
+      "description": "Add this channel as a YouTube notification channel."
     },
     {
-      "name": "/yt list · /yt test [channel] · /yt check · /yt info",
-      "prefix": "fs yt list · fs yt test · fs yt check",
+      "name": "/yt removechannel",
       "category": "YouTube Alerts",
-      "scope": "All Members",
-      "description": "List tracked creators, preview latest upload alerts, or trigger an immediate feed check."
+      "scope": "Channel",
+      "description": "Remove this channel from YouTube notifications."
     },
     {
-      "name": "/truth [rating] · /dare [rating] · /wyr [rating] · /nhie [rating]",
-      "prefix": "fs truth · fs dare · fs wyr · fs nhie",
+      "name": "/yt add",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "Follow a YouTube channel in this Discord channel."
+    },
+    {
+      "name": "/yt remove",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "Stop tracking a YouTube channel in this Discord channel."
+    },
+    {
+      "name": "/yt list",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "List all tracked YouTube channels in this Discord channel."
+    },
+    {
+      "name": "/yt setrole",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "Set the alert role to ping for YouTube uploads."
+    },
+    {
+      "name": "/yt removerole",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "Remove the YouTube alert ping role."
+    },
+    {
+      "name": "/yt message",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "View or customize the default YouTube notification message."
+    },
+    {
+      "name": "/yt channelmessage",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "View or customize the notification message for one YouTube channel."
+    },
+    {
+      "name": "/yt shorts",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "Include or exclude YouTube Shorts notifications."
+    },
+    {
+      "name": "/yt test",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "Send a preview notification using a tracked channel's latest upload."
+    },
+    {
+      "name": "/yt check",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "Check now for any new YouTube uploads."
+    },
+    {
+      "name": "/yt info",
+      "category": "YouTube Alerts",
+      "scope": "Channel",
+      "description": "View YouTube notification settings for this channel."
+    },
+    {
+      "name": "/truth",
       "category": "Truth or Dare",
-      "scope": "All Members",
-      "description": "Draw Truth, Dare, Would You Rather, or Never Have I Ever prompts with interactive buttons."
+      "scope": "Channel",
+      "description": "Get a Truth question."
     },
     {
-      "name": "/paranoia [@member] [rating]",
-      "prefix": "fs paranoia [@member] [rating]",
+      "name": "/dare",
       "category": "Truth or Dare",
-      "scope": "All Members",
-      "description": "Play public Paranoia or tag a @member for Secret Paranoia with a private peek and 50/50 reveal flip."
+      "scope": "Channel",
+      "description": "Get a Dare challenge."
     },
     {
-      "name": "/tod start · /tod random [rating] · /tod stats [member]",
-      "prefix": "fs tod start · fs tod stats",
+      "name": "/wyr",
       "category": "Truth or Dare",
-      "scope": "All Members",
-      "description": "Post a Truth / Dare / Random starter panel or inspect player participation stats."
+      "scope": "Channel",
+      "description": "Get a Would You Rather question."
     },
     {
-      "name": "/tod config · /tod rating · /tod maxrating · /tod cooldown · /tod addcustom",
-      "prefix": "fs tod config · fs tod addcustom",
+      "name": "/nhie",
       "category": "Truth or Dare",
-      "scope": "Manage Channels",
-      "description": "Set PG/PG-13/R rating caps, cooldowns (0–30s), custom prompt mixing, and anti-repeat resets."
+      "scope": "Channel",
+      "description": "Get a Never Have I Ever prompt."
     },
     {
-      "name": "/boost info · /boost boosters",
-      "prefix": "fs boost info · fs boost boosters",
-      "category": "Server Boosts",
-      "scope": "All Members",
-      "description": "Inspect server boost tier progress, perks breakdown, and paginated list of current boosters."
+      "name": "/paranoia",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Get a Paranoia prompt (or tag a member for Secret Paranoia!)."
     },
     {
-      "name": "/boost config [section] · /boost channel [channel] · /boost enable · /boost disable",
-      "prefix": "fs boost config · fs boost channel",
-      "category": "Server Boosts",
-      "scope": "Manage Server",
-      "description": "Customize public boost embeds, unboost alerts, booster thank-you DMs, and reward roles."
+      "name": "/tod start",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Post a Truth or Dare starter panel with Truth, Dare, and Random buttons."
     },
     {
-      "name": "/boost sync · /boost test [boost|unboost|dm] · /boost reset",
-      "prefix": "fs boost sync · fs boost test",
-      "category": "Server Boosts",
-      "scope": "Manage Server",
-      "description": "Synchronize reward roles across active boosters, simulate notifications, or reset settings."
+      "name": "/tod help",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "View all available Truth or Dare commands."
+    },
+    {
+      "name": "/tod config",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Open the interactive Truth or Dare settings panel for this channel."
+    },
+    {
+      "name": "/tod addchannel",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Add this channel as a Truth or Dare channel."
+    },
+    {
+      "name": "/tod removechannel",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Remove this channel from Truth or Dare."
+    },
+    {
+      "name": "/tod random",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Get a random Truth or Dare prompt."
+    },
+    {
+      "name": "/tod rating",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Set the default age rating for this channel (pg, pg13, r, or any)."
+    },
+    {
+      "name": "/tod maxrating",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Set the maximum allowed age rating for this channel (pg, pg13, or r)."
+    },
+    {
+      "name": "/tod cooldown",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Set per-user cooldown in seconds (0-30) for this channel."
+    },
+    {
+      "name": "/tod custommode",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Control how custom questions are mixed in (mixed, only, or off)."
+    },
+    {
+      "name": "/tod allowcustom",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Allow or disallow regular members to add custom questions in this channel."
+    },
+    {
+      "name": "/tod addcustom",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Add a custom question to this channel."
+    },
+    {
+      "name": "/tod listcustom",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "List custom questions saved in this channel."
+    },
+    {
+      "name": "/tod removecustom",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Remove a custom question by its ID (your own, or any with Manage Channels)."
+    },
+    {
+      "name": "/tod resetseen",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "Reset the anti-repeat seen question history for this channel."
+    },
+    {
+      "name": "/tod stats",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "View Truth or Dare stats for this channel or a specific member."
+    },
+    {
+      "name": "/tod info",
+      "category": "Truth or Dare",
+      "scope": "Channel",
+      "description": "View Truth or Dare settings for this channel."
     }
   ]
 }

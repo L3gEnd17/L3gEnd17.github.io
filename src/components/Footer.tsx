@@ -13,8 +13,18 @@ export function Footer({ bots, onOpenLegal }: FooterProps) {
     <footer className="bg-[#090A0F] py-12">
       <div className="mx-auto flex w-full max-w-[1800px] flex-col justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-10 xl:px-14">
         <div>
-          <a href="#top" className="font-display text-lg font-bold tracking-tight text-white">
-            {DEVELOPER_PROFILE.handle}
+          <a
+            href="#top"
+            className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight text-white transition-colors hover:text-amber-300"
+          >
+            <img
+              src="/favicon.png"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-full ring-1 ring-white/15"
+            />
+            <span>{DEVELOPER_PROFILE.handle}</span>
           </a>
           <p className="mt-1.5 text-xs text-[#7F879E]">
             Independent Discord Bot Developer · Creator of {botSummary}

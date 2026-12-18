@@ -18,12 +18,19 @@ export function Navbar({ defaultBotId, onOpenLegal }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090A0F]/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1800px] items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-14">
-        {/* Zone 1: Single clean wordmark */}
+        {/* Zone 1: Brand emblem + wordmark */}
         <a
           href="#top"
-          className="font-display text-lg font-bold tracking-tight text-white transition-colors hover:text-amber-300"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white transition-colors hover:text-amber-300"
         >
-          {DEVELOPER_PROFILE.handle}
+          <img
+            src="/favicon.png"
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-full ring-1 ring-white/15"
+          />
+          <span>{DEVELOPER_PROFILE.handle}</span>
         </a>
 
         {/* Zone 2: Concise single-line desktop nav */}

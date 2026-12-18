@@ -1,144 +1,125 @@
 {
   "id": "luca",
   "name": "Luca",
-  "role": "Personal Flagship AI Project",
-  "tagline": "A conversational AI companion built for Discord with multi-provider Gemini and Mistral routing, smart auto-respond, multimodal comprehension, optional voice replies, and rolling PostgreSQL memory.",
+  "tagline": "An AI-powered Discord companion built with discord.py, multi-provider LLM fallback, multimodal understanding, voice synthesis, and persistent PostgreSQL memory.",
   "prefix": "la ",
-  "version": "1.0.0",
-  "updatedAt": "2026-12-18",
-  "accent": "indigo",
-  "order": 1,
-  "slashSupport": true,
-  "heroSummary": "Multi-provider Gemini & Mistral routing, smart auto-respond, multimodal comprehension, optional ElevenLabs / Gemini Live voice replies, and rolling memory.",
-  "summaryLine": "Commands: Slash / & Prefix la  · Providers: Google Gemini, Mistral AI, ElevenLabs · Persistence: Rolling PostgreSQL (100 msgs/ch)",
+  "role": "Personal Project",
+  "version": null,
+  "links": {
+    "developer": "https://discord.com/users/882310881793437737",
+    "support": "https://buymeacoffee.com/L3gEnd"
+  },
   "highlights": [
-    "Resilient multi-model routing across Google Gemini and Mistral with automatic backup API-key rotation and early fallback.",
-    "Context-aware auto-respond powered by Gemini Decisions alongside instant triggers via @Luca, reply, or saying \"luca\".",
-    "Multimodal understanding for attached or linked images, audio, video (including YouTube links), PDF, CSV, and text files plus Google Search grounding.",
-    "Optional voice replies via ElevenLabs (v3 / Multilingual v2) and Gemini Live TTS, custom emojis/stickers, and 100-message rolling PostgreSQL memory."
-  ],
-  "pillars": [
     {
-      "title": "Resilient Multi-Model Routing",
-      "detail": "Primary model chains across Google Gemini (Gemini 4 Hydrogen, Gemini 3.x / 2.5 Flash & Lite, Gemma 4) and Mistral (Large 3, Medium 3.5, Small 4, Ministral 3, Codestral) with automatic backup API-key rotation, per-tier time budgets, and early fallback."
+      "title": "Resilient Multi-Model Routing & Failover",
+      "description": "Primary model chains across Google Gemini & Mistral with automatic backup API-key rotation, per-tier time budgets, and early fallback to gemini-3.5-flash-lite so replies never stall silently."
     },
     {
       "title": "Context-Aware Auto-Respond",
-      "detail": "Uses Gemini Decisions to weigh channel history, reply targets, message timestamps, and quiet/sleep states before chiming in naturally—plus instant direct triggers via @Luca, reply, or saying \"luca\"."
+      "description": "Uses Gemini Decisions to weigh conversation history, reply targets, timestamps, and creator notes/plans before chiming in naturally—or stays quiet when asked to stop or while asleep."
     },
     {
-      "title": "Multimodal & Google Search",
-      "detail": "Processes attached or linked images, audio clips, video (including YouTube links), and PDF, CSV, or text files alongside real-time Google Search grounding when needed."
+      "title": "Multimodal Understanding & Search",
+      "description": "Reads attached or linked images, videos, audio clips, PDFs/CSVs/text files, and runs Google Search grounding when relevant."
     },
     {
-      "title": "Voice, Emojis & Persistent Memory",
-      "detail": "Delivers optional voice replies via ElevenLabs (v3 / Multilingual v2) and Gemini Live TTS, expresses herself with usable server emojis, stickers, and custom Application Emojis, and retains a 100-message rolling PostgreSQL memory per channel with dual-database sync."
-    }
-  ],
-  "reactions": [
-    {
-      "emoji": "🎲",
-      "label": "Regenerate Reply",
-      "action": "Re-roll Luca’s answer to the referenced message",
-      "detail": "Re-runs the prompt chain against the current context to offer a fresh take without cluttering the channel."
+      "title": "Voice Replies",
+      "description": "Optional text-to-speech responses via ElevenLabs (eleven-v3, eleven-multilingual-v2) and Gemini Live TTS (gemini-3.1-flash-live-preview)."
     },
     {
-      "emoji": "🔄",
-      "label": "Continue Thought",
-      "action": "Extend Luca’s latest message seamlessly",
-      "detail": "Appends or follows up from where Luca paused so longer explanations or conversations flow naturally."
+      "title": "Server & Personal Emojis / Stickers",
+      "description": "Uses usable custom server emojis and stickers as well as Luca's own Discord Application Emojis across both servers and DMs."
     },
     {
-      "emoji": "🗑️",
-      "label": "Delete & Re-Sync",
-      "action": "Remove Luca’s message and clean channel memory",
-      "detail": "Deletes the message and synchronizes the rolling PostgreSQL conversation history so deleted turns are forgotten."
+      "title": "Rolling Conversation Memory & Handover",
+      "description": "PostgreSQL-backed per-channel memory (capped at 100 messages) with dual-database sync, per-channel locks, and active-instance lease coordination for seamless local/cloud restarts."
+    },
+    {
+      "title": "Built-In Web Endpoints",
+      "description": "Serves Terms of Service (/terms), Privacy Policy (/privacy), Home (/) landing page, /invite, and OAuth2 /callback pages directly from the lightweight HTTP listener."
     }
   ],
   "commands": [
     {
       "name": "/help",
-      "prefix": "la help",
       "category": "General",
-      "scope": "All Members",
-      "description": "List available Luca commands filtered by your permissions."
+      "scope": "All",
+      "description": "List available bot commands"
     },
     {
       "name": "/hello",
-      "prefix": "la hello",
       "category": "General",
-      "scope": "All Members",
-      "description": "Greet Luca and confirm she is active in the server or DM."
+      "scope": "All",
+      "description": "Greet Luca"
     },
     {
       "name": "/ping",
-      "prefix": "la ping",
       "category": "General",
-      "scope": "All Members",
-      "description": "Measure current Discord gateway latency in milliseconds."
+      "scope": "All",
+      "description": "Check bot latency"
     },
     {
       "name": "/setup",
-      "prefix": "la setup",
-      "category": "Server & DM Admin",
+      "category": "Admin",
       "scope": "Manage Server",
-      "description": "Initialize Luca’s storage and configuration for the current server or DM."
+      "description": "Initialize bot features for a server or DM"
     },
     {
       "name": "/reset",
-      "prefix": "la reset",
-      "category": "Server & DM Admin",
+      "category": "Admin",
       "scope": "Manage Server",
-      "description": "Immediately wipe all stored settings and conversation memory for the server or DM."
+      "description": "Wipe stored data & memory for the current server or DM"
     },
     {
       "name": "/ai addchannel",
-      "prefix": "la ai addchannel",
-      "category": "AI Channels",
+      "category": "AI",
       "scope": "Manage Channels",
-      "description": "Enable Luca in the current server channel or DM so she can participate."
+      "description": "Enable Luca in the current channel"
     },
     {
       "name": "/ai removechannel",
-      "prefix": "la ai removechannel",
-      "category": "AI Channels",
+      "category": "AI",
       "scope": "Manage Channels",
-      "description": "Disable Luca in the current channel and delete its stored conversation memory."
+      "description": "Disable Luca and delete channel memory"
     },
     {
-      "name": "/ai autorespond <on|off>",
-      "prefix": "la ai autorespond <on|off>",
-      "category": "AI Channels",
+      "name": "/ai autorespond",
+      "category": "AI",
       "scope": "Manage Channels",
-      "description": "Toggle context-aware auto-respond vs. responding only to explicit triggers."
+      "description": "Toggle smart auto-respond (on / off)"
     },
     {
-      "name": "/ai filter <enable|disable>",
-      "prefix": "la ai filter <enable|disable>",
-      "category": "AI Channels",
+      "name": "/ai filter",
+      "category": "AI",
       "scope": "Manage Channels",
-      "description": "Enable or disable Luca’s content filter for the current channel."
+      "description": "Toggle content filter (enable / disable)"
     },
     {
-      "name": "/ai asterisks <on|off>",
-      "prefix": "la ai asterisks <on|off>",
-      "category": "AI Channels",
+      "name": "/ai asterisks",
+      "category": "AI",
       "scope": "Manage Channels",
-      "description": "Toggle expressive *action* formatting in Luca’s responses for this channel."
+      "description": "Toggle *action* formatting (on / off)"
     },
     {
-      "name": "/ai whisper <instruction>",
-      "prefix": "la ai whisper <instruction>",
-      "category": "AI Channels",
+      "name": "/ai whisper",
+      "category": "AI",
       "scope": "Manage Channels",
-      "description": "Inject a one-time private steering instruction for Luca’s next reply."
-    },
-    {
-      "name": "/ai help",
-      "prefix": "la ai help",
-      "category": "AI Channels",
-      "scope": "All Members",
-      "description": "List all available AI channel configuration subcommands."
+      "description": "Inject a one-time instruction for Luca's next reply"
     }
-  ]
+  ],
+  "reactions": [
+    {
+      "emoji": "🎲",
+      "description": "Regenerate Luca's reply to the referenced message"
+    },
+    {
+      "emoji": "🔄",
+      "description": "Continue Luca's latest message"
+    },
+    {
+      "emoji": "🗑️",
+      "description": "Delete Luca's message and re-sync memory"
+    }
+  ],
+  "updatedAt": "2026-12-18T17:49:03Z"
 }

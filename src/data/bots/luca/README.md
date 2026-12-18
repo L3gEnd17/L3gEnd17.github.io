@@ -1,30 +1,48 @@
 # Luca
 
-**Personal Flagship AI Project** by **L3gEnd** — an expressive, context-aware Discord AI companion built with multi-provider routing, multimodal comprehension, optional voice replies, and rolling PostgreSQL memory.
+An AI-powered Discord companion built with `discord.py`, multi-provider LLM fallback, multimodal understanding, voice synthesis, and persistent PostgreSQL memory.
 
-## Key Features
+---
 
-- **Resilient Multi-Model Routing:** Primary model chains across Google Gemini (Gemini 4 Hydrogen, Gemini 3.x / 2.5 Flash & Lite, Gemma 4) and Mistral (Large 3, Medium 3.5, Small 4, Ministral 3, Codestral) with automatic backup key rotation, per-tier time budgets, and early fallback.
-- **Context-Aware Auto-Respond:** Uses Gemini Decisions to weigh channel history, reply targets, message timestamps, and quiet/sleep states before chiming in naturally—plus direct triggers via `@Luca`, reply, or saying "luca".
-- **Multimodal & Google Search:** Processes attached or linked images, audio clips, video (including YouTube links), and PDF, CSV, or text files alongside real-time Google Search grounding when needed.
-- **Voice, Emojis & Persistent Memory:** Delivers optional voice replies via ElevenLabs (v3 / Multilingual v2) and Gemini Live TTS, uses usable server emojis, stickers, and custom Application Emojis, and retains a rolling 100-message PostgreSQL memory per enabled channel.
+## Features
 
-## Message Reaction Controls
+- **Resilient Multi-Model Routing & Failover:** Primary model chains across Google Gemini & Mistral with automatic backup API-key rotation, per-tier time budgets, and early fallback to `gemini-3.5-flash-lite` so replies never stall silently.
+- **Context-Aware Auto-Respond:** Uses Gemini Decisions to weigh conversation history, reply targets, timestamps, and creator notes/plans before chiming in naturally—or stays quiet when asked to stop or while asleep.
+- **Multimodal Understanding & Search:** Reads attached or linked images, videos, audio clips, PDFs/CSVs/text files, and runs Google Search grounding when relevant.
+- **Voice Replies:** Optional text-to-speech responses via ElevenLabs (`eleven-v3`, `eleven-multilingual-v2`) and Gemini Live TTS (`gemini-3.1-flash-live-preview`).
+- **Server & Personal Emojis / Stickers:** Uses usable custom server emojis and stickers as well as Luca's own Discord Application Emojis across both servers and DMs.
+- **Rolling Conversation Memory & Handover:** PostgreSQL-backed per-channel memory (capped at 100 messages) with dual-database sync, per-channel locks, and active-instance lease coordination for seamless local/cloud restarts.
+- **Built-In Web Endpoints:** Serves Terms of Service (`/terms`), Privacy Policy (`/privacy`), Home (`/`) landing page, `/invite`, and OAuth2 `/callback` pages directly from the lightweight HTTP listener.
 
-- **🎲 Regenerate Reply:** Re-rolls Luca's answer to the referenced message using current context.
-- **🔄 Continue Thought:** Extends Luca's latest message seamlessly when longer explanations need room to continue.
-- **🗑️ Delete & Re-Sync:** Deletes Luca's reply and synchronizes PostgreSQL channel memory so deleted turns are forgotten.
+---
 
 ## Commands
 
-Luca supports both Discord slash (`/`) commands and case-insensitive `la ` prefix commands:
+Hybrid commands support both slash commands (`/`) and prefix commands (`la `).
 
-- **General:** `/help`, `/hello`, `/ping`
-- **Server & DM Admin:** `/setup`, `/reset`
-- **AI Channels:** `/ai addchannel`, `/ai removechannel`, `/ai autorespond <on|off>`, `/ai filter <enable|disable>`, `/ai asterisks <on|off>`, `/ai whisper <instruction>`, `/ai help`
+| Command | Scope | Description |
+| :--- | :--- | :--- |
+| `/help` | All | List available bot commands |
+| `/hello` | All | Greet Luca |
+| `/ping` | All | Check bot latency |
+| `/setup` | Manage Server | Initialize bot features for a server or DM |
+| `/reset` | Manage Server | Wipe stored data & memory for the current server or DM |
+| `/ai addchannel` | Manage Channels | Enable Luca in the current channel |
+| `/ai removechannel` | Manage Channels | Disable Luca and delete channel memory |
+| `/ai autorespond` | Manage Channels | Toggle smart auto-respond (`on` / `off`) |
+| `/ai filter` | Manage Channels | Toggle content filter (`enable` / `disable`) |
+| `/ai asterisks` | Manage Channels | Toggle `*action*` formatting (`on` / `off`) |
+| `/ai whisper` | Manage Channels | Inject a one-time instruction for Luca's next reply |
 
-## Privacy & Data Controls
+### Message Reactions
+React on Luca's messages to interact with her replies:
+- `🎲` — Regenerate Luca's reply to the referenced message
+- `🔄` — Continue Luca's latest message
+- `🗑️` — Delete Luca's message and re-sync memory
 
-- Luca only stores data in Direct Messages or server channels where she has been explicitly enabled.
-- Stored history is capped at the 100 most recent messages per enabled channel.
-- Use `/ai removechannel` to wipe a single channel, `/reset` to wipe an entire server or DM, or remove Luca from the server to trigger automatic cleanup.
+---
+
+## Security & Legal
+
+- Contact **L3gEnd** on Discord for reporting security issues.
+- Released under the MIT License.

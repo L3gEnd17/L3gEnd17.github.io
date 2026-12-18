@@ -1,31 +1,57 @@
 import { Check, Copy, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { BOT_COMMANDS, BotId } from '../data/bots';
+import { BotAccent, BotId, BotRecord } from '../data/botTypes';
 import { filterCommands, getCategoriesForBot, getCategoryCounts } from '../utils/commandFilter';
 
 interface CommandExplorerProps {
+  bots: readonly BotRecord[];
   selectedBot: BotId;
   onSelectBot: (botId: BotId) => void;
 }
 
-export function CommandExplorer({ selectedBot, onSelectBot }: CommandExplorerProps) {
+const ACTIVE_TAB_STYLE: Record<BotAccent, string> = {
+  indigo: 'bg-indigo-500 text-white',
+  sky: 'bg-sky-500 text-[#090A0F]',
+  amber: 'bg-amber-400 text-[#090A0F]',
+  emerald: 'bg-emerald-500 text-[#090A0F]',
+};
+
+const ACTIVE_CATEGORY_STYLE: Record<BotAccent, string> = {
+  indigo: 'border-indigo-400/60 bg-indigo-500/20 text-white',
+  sky: 'border-sky-400/60 bg-sky-500/20 text-white',
+  amber: 'border-amber-400/60 bg-amber-500/20 text-white',
+  emerald: 'border-emerald-400/60 bg-emerald-500/20 text-white',
+};
+
+export function CommandExplorer({ bots, selectedBot, onSelectBot }: CommandExplorerProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [query, setQuery] = useState<string>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const categories = useMemo(() => getCategoriesForBot(BOT_COMMANDS, selectedBot), [selectedBot]);
-  const counts = useMemo(() => getCategoryCounts(BOT_COMMANDS, selectedBot), [selectedBot]);
+  const activeBot = useMemo(() => bots.find((b) => b.id === selectedBot) ?? bots[0], [bots, selectedBot]);
+  const allCommands = useMemo(() => bots.flatMap((b) => b.commands), [bots]);
+
+  const categories = useMemo(
+    () => (activeBot ? getCategoriesForBot(allCommands, activeBot.id) : ['All']),
+    [allCommands, activeBot],
+  );
+  const counts = useMemo(
+    () => (activeBot ? getCategoryCounts(allCommands, activeBot.id) : { All: 0 }),
+    [allCommands, activeBot],
+  );
 
   const effectiveCategory = categories.includes(selectedCategory) ? selectedCategory : 'All';
 
   const matchingCommands = useMemo(
     () =>
-      filterCommands(BOT_COMMANDS, {
-        bot: selectedBot,
-        category: effectiveCategory,
-        query,
-      }),
-    [selectedBot, effectiveCategory, query],
+      activeBot
+        ? filterCommands(allCommands, {
+            bot: activeBot.id,
+            category: effectiveCategory,
+            query,
+          })
+        : [],
+    [allCommands, activeBot, effectiveCategory, query],
   );
 
   const handleBotSwitch = (botId: BotId) => {
@@ -46,6 +72,8 @@ export function CommandExplorer({ selectedBot, onSelectBot }: CommandExplorerPro
     }
   };
 
+  if (!activeBot) return null;
+
   return (
     <section id="commands" className="border-b border-white/[0.08] py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -62,38 +90,29 @@ export function CommandExplorer({ selectedBot, onSelectBot }: CommandExplorerPro
             </p>
           </div>
 
-          {/* Bot Switcher Tabs */}
+          {/* Dynamic Bot Switcher Tabs */}
           <div
             role="tablist"
             aria-label="Select bot commands"
-            className="inline-flex rounded-xl border border-white/[0.1] bg-[#11131C] p-1"
+            className="inline-flex flex-wrap rounded-xl border border-white/[0.1] bg-[#11131C] p-1"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedBot === 'luca'}
-              onClick={() => handleBotSwitch('luca')}
-              className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-                selectedBot === 'luca'
-                  ? 'bg-indigo-500 text-white'
-                  : 'text-[#A1A8BD] hover:text-white'
-              }`}
-            >
-              Luca <span className="font-mono text-xs opacity-80">(la )</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedBot === 'syntra'}
-              onClick={() => handleBotSwitch('syntra')}
-              className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-                selectedBot === 'syntra'
-                  ? 'bg-sky-500 text-[#090A0F]'
-                  : 'text-[#A1A8BD] hover:text-white'
-              }`}
-            >
-              §YNTRA <span className="font-mono text-xs opacity-80">(fs )</span>
-            </button>
+            {bots.map((bot) => {
+              const isSelected = bot.id === activeBot.id;
+              return (
+                <button
+                  key={bot.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => handleBotSwitch(bot.id)}
+                  className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
+                    isSelected ? ACTIVE_TAB_STYLE[bot.accent] : 'text-[#A1A8BD] hover:text-white'
+                  }`}
+                >
+                  {bot.name} <span className="font-mono text-xs opacity-80">({bot.prefix})</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -106,7 +125,7 @@ export function CommandExplorer({ selectedBot, onSelectBot }: CommandExplorerPro
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Filter ${selectedBot === 'luca' ? 'Luca' : '§YNTRA'} commands, prefixes, or capabilities...`}
+                placeholder={`Filter ${activeBot.name} commands, prefixes, or capabilities...`}
                 aria-label="Filter commands"
                 className="w-full rounded-xl border border-white/[0.1] bg-[#090A0F] py-2.5 pr-4 pl-10 text-sm text-white placeholder-[#6D758C] transition-colors focus:border-amber-400/60 focus:outline-none"
               />
@@ -128,9 +147,7 @@ export function CommandExplorer({ selectedBot, onSelectBot }: CommandExplorerPro
                   onClick={() => setSelectedCategory(cat)}
                   className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? selectedBot === 'luca'
-                        ? 'border-indigo-400/60 bg-indigo-500/20 text-white'
-                        : 'border-sky-400/60 bg-sky-500/20 text-white'
+                      ? ACTIVE_CATEGORY_STYLE[activeBot.accent]
                       : 'border-white/[0.08] bg-[#151824] text-[#A1A8BD] hover:border-white/25 hover:text-white'
                   }`}
                 >

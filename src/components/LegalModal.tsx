@@ -1,8 +1,11 @@
 import { ArrowUpRight, X } from 'lucide-react';
-import { useEffect } from 'react';
-import { BotId, DEVELOPER_PROFILE, LEGAL_DOCUMENTS, LegalDocType } from '../data/bots';
+import { useEffect, useMemo } from 'react';
+import { BotAccent, BotId, BotRecord, DEVELOPER_PROFILE, LegalDocType } from '../data/botTypes';
+import { parseSafeHtml, parseSafeMarkdown } from '../utils/sanitizeHtml';
+import { SafeHtml } from './SafeHtml';
 
 interface LegalModalProps {
+  bots: readonly BotRecord[];
   isOpen: boolean;
   botId: BotId;
   docType: LegalDocType;
@@ -10,7 +13,20 @@ interface LegalModalProps {
   onClose: () => void;
 }
 
-export function LegalModal({ isOpen, botId, docType, onChangeSelection, onClose }: LegalModalProps) {
+const ACTIVE_BOT_TAB: Record<BotAccent, string> = {
+  indigo: 'bg-indigo-500 text-white',
+  sky: 'bg-sky-500 text-[#090A0F]',
+  amber: 'bg-amber-400 text-[#090A0F]',
+  emerald: 'bg-emerald-500 text-[#090A0F]',
+};
+
+const DOC_TITLES: Record<LegalDocType, string> = {
+  terms: 'Terms of Service',
+  privacy: 'Privacy Policy',
+  readme: 'Public README',
+};
+
+export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, onClose }: LegalModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -22,9 +38,18 @@ export function LegalModal({ isOpen, botId, docType, onChangeSelection, onClose 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  const activeBot = useMemo(() => bots.find((b) => b.id === botId) ?? bots[0], [bots, botId]);
 
-  const doc = LEGAL_DOCUMENTS[botId][docType];
+  const renderedNodes = useMemo(() => {
+    if (!activeBot) return [];
+    if (docType === 'terms') return parseSafeHtml(activeBot.termsHtml);
+    if (docType === 'privacy') return parseSafeHtml(activeBot.privacyHtml);
+    return parseSafeMarkdown(activeBot.readmeMarkdown || 'No README available for this bot yet.');
+  }, [activeBot, docType]);
+
+  if (!isOpen || !activeBot) return null;
+
+  const displayName = activeBot.alias ? `${activeBot.name} (${activeBot.alias})` : activeBot.name;
 
   return (
     <div
@@ -43,10 +68,10 @@ export function LegalModal({ isOpen, botId, docType, onChangeSelection, onClose 
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-xs text-[#8C95AD]">
-                {doc.botName} · Last updated {doc.updated}
+                {displayName} · v{activeBot.version} · Last updated {activeBot.updatedLabel}
               </p>
               <h2 id="legal-modal-title" className="mt-1 font-display text-2xl font-bold text-white">
-                {doc.title}
+                {DOC_TITLES[docType]}
               </h2>
             </div>
 
@@ -61,34 +86,31 @@ export function LegalModal({ isOpen, botId, docType, onChangeSelection, onClose 
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            {/* Bot Switcher */}
-            <div className="inline-flex rounded-lg border border-white/[0.1] bg-[#0D0F17] p-1">
-              <button
-                type="button"
-                onClick={() => onChangeSelection('luca', docType)}
-                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-                  botId === 'luca' ? 'bg-indigo-500 text-white' : 'text-[#9AA4BC] hover:text-white'
-                }`}
-              >
-                Luca
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeSelection('syntra', docType)}
-                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-                  botId === 'syntra' ? 'bg-sky-500 text-[#090A0F]' : 'text-[#9AA4BC] hover:text-white'
-                }`}
-              >
-                §YNTRA (Falling Stars)
-              </button>
+            {/* Dynamic Bot Switcher */}
+            <div className="inline-flex flex-wrap rounded-lg border border-white/[0.1] bg-[#0D0F17] p-1">
+              {bots.map((bot) => {
+                const label = bot.alias ? `${bot.name} (${bot.alias})` : bot.name;
+                return (
+                  <button
+                    key={bot.id}
+                    type="button"
+                    onClick={() => onChangeSelection(bot.id, docType)}
+                    className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      bot.id === activeBot.id ? ACTIVE_BOT_TAB[bot.accent] : 'text-[#9AA4BC] hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Document Type Switcher */}
             <div className="inline-flex rounded-lg border border-white/[0.1] bg-[#0D0F17] p-1">
               <button
                 type="button"
-                onClick={() => onChangeSelection(botId, 'terms')}
-                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                onClick={() => onChangeSelection(activeBot.id, 'terms')}
+                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
                   docType === 'terms' ? 'bg-amber-400 text-[#090A0F]' : 'text-[#9AA4BC] hover:text-white'
                 }`}
               >
@@ -96,42 +118,29 @@ export function LegalModal({ isOpen, botId, docType, onChangeSelection, onClose 
               </button>
               <button
                 type="button"
-                onClick={() => onChangeSelection(botId, 'privacy')}
-                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                onClick={() => onChangeSelection(activeBot.id, 'privacy')}
+                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
                   docType === 'privacy' ? 'bg-amber-400 text-[#090A0F]' : 'text-[#9AA4BC] hover:text-white'
                 }`}
               >
                 Privacy Policy
               </button>
+              <button
+                type="button"
+                onClick={() => onChangeSelection(activeBot.id, 'readme')}
+                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  docType === 'readme' ? 'bg-amber-400 text-[#090A0F]' : 'text-[#9AA4BC] hover:text-white'
+                }`}
+              >
+                README
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Scrollable Legal Content */}
-        <div className="overflow-y-auto px-6 py-6 text-sm leading-relaxed text-[#C5CCD9]">
-          <p>{doc.intro}</p>
-
-          <div className="mt-6 space-y-6">
-            {doc.sections.map((section, index) => (
-              <section key={section.heading ?? index}>
-                {section.heading && (
-                  <h3 className="font-display text-base font-semibold text-white">{section.heading}</h3>
-                )}
-                {section.paragraphs?.map((para, pIdx) => (
-                  <p key={pIdx} className="mt-2 text-[#B2BACD]">
-                    {para}
-                  </p>
-                ))}
-                {section.bullets && (
-                  <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[#B2BACD]">
-                    {section.bullets.map((bullet, bIdx) => (
-                      <li key={bIdx}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
-          </div>
+        {/* Scrollable Sanitized Document Content */}
+        <div className="overflow-y-auto px-6 py-6">
+          <SafeHtml nodes={renderedNodes} />
 
           <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/[0.08] pt-5 text-xs">
             <a
@@ -144,14 +153,14 @@ export function LegalModal({ isOpen, botId, docType, onChangeSelection, onClose 
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
 
-            {botId === 'syntra' && (
+            {activeBot.links.serverInvite && (
               <a
-                href={DEVELOPER_PROFILE.starverseInviteUrl}
+                href={activeBot.links.serverInvite}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-sky-300 hover:text-sky-200"
               >
-                §tarVerse ✨ Discord Server
+                {activeBot.links.serverName ? `${activeBot.links.serverName} Discord Server` : 'Community Server'}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}

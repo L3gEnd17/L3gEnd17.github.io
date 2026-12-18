@@ -1,5 +1,5 @@
 import { ArrowUpRight, Coffee } from 'lucide-react';
-import { DEVELOPER_PROFILE } from '../data/bots';
+import { DEVELOPER_PROFILE } from '../data/botTypes';
 
 export function SupportSection() {
   return (

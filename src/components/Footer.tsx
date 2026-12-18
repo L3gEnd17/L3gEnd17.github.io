@@ -1,11 +1,14 @@
 import { ArrowUpRight } from 'lucide-react';
-import { BotId, DEVELOPER_PROFILE, LegalDocType } from '../data/bots';
+import { BotId, BotRecord, DEVELOPER_PROFILE, LegalDocType } from '../data/botTypes';
 
 interface FooterProps {
+  bots: readonly BotRecord[];
   onOpenLegal: (botId: BotId, docType: LegalDocType) => void;
 }
 
-export function Footer({ onOpenLegal }: FooterProps) {
+export function Footer({ bots, onOpenLegal }: FooterProps) {
+  const botSummary = bots.map((b) => (b.alias ? `${b.name} (${b.alias})` : b.name)).join(' & ');
+
   return (
     <footer className="bg-[#090A0F] py-12">
       <div className="mx-auto flex max-w-6xl flex-col justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center">
@@ -14,7 +17,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
             {DEVELOPER_PROFILE.handle}
           </a>
           <p className="mt-1.5 text-xs text-[#7F879E]">
-            Independent Discord Bot Developer · Creator of Luca &amp; §YNTRA (Falling Stars)
+            Independent Discord Bot Developer · Creator of {botSummary}
           </p>
         </div>
 
@@ -23,47 +26,28 @@ export function Footer({ onOpenLegal }: FooterProps) {
             Home
           </a>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-[#7F879E]">Luca Legal:</span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal('luca', 'terms')}
-              className="cursor-pointer transition-colors hover:text-white"
-            >
-              Terms
-            </button>
-            <span aria-hidden="true" className="text-white/20">
-              /
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal('luca', 'privacy')}
-              className="cursor-pointer transition-colors hover:text-white"
-            >
-              Privacy
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-[#7F879E]">§YNTRA Legal:</span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal('syntra', 'terms')}
-              className="cursor-pointer transition-colors hover:text-white"
-            >
-              Terms
-            </button>
-            <span aria-hidden="true" className="text-white/20">
-              /
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal('syntra', 'privacy')}
-              className="cursor-pointer transition-colors hover:text-white"
-            >
-              Privacy
-            </button>
-          </div>
+          {bots.map((bot) => (
+            <div key={bot.id} className="flex items-center gap-2">
+              <span className="text-xs font-medium text-[#7F879E]">{bot.name} Legal:</span>
+              <button
+                type="button"
+                onClick={() => onOpenLegal(bot.id, 'terms')}
+                className="cursor-pointer transition-colors hover:text-white"
+              >
+                Terms
+              </button>
+              <span aria-hidden="true" className="text-white/20">
+                /
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenLegal(bot.id, 'privacy')}
+                className="cursor-pointer transition-colors hover:text-white"
+              >
+                Privacy
+              </button>
+            </div>
+          ))}
 
           <a
             href={DEVELOPER_PROFILE.coffeeUrl}

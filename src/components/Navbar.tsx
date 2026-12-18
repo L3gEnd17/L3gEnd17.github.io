@@ -1,17 +1,18 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { BotId, DEVELOPER_PROFILE, LegalDocType } from '../data/bots';
+import { BotId, DEVELOPER_PROFILE, LegalDocType } from '../data/botTypes';
 
 interface NavbarProps {
+  defaultBotId: BotId;
   onOpenLegal: (botId: BotId, docType: LegalDocType) => void;
 }
 
-export function Navbar({ onOpenLegal }: NavbarProps) {
+export function Navbar({ defaultBotId, onOpenLegal }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLegalClick = () => {
     setMobileOpen(false);
-    onOpenLegal('luca', 'terms');
+    onOpenLegal(defaultBotId, 'terms');
   };
 
   return (

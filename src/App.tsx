@@ -11,25 +11,26 @@ import { Hero } from './components/Hero';
 import { LegalModal } from './components/LegalModal';
 import { Navbar } from './components/Navbar';
 import { SupportSection } from './components/SupportSection';
-import { BotId, LegalDocType } from './data/bots';
+import { BOT_IDS, BOTS, BotId, LegalDocType } from './data/bots';
 import { formatLegalHash, parseLegalHash } from './utils/commandFilter';
 
 export default function App() {
-  const [selectedBot, setSelectedBot] = useState<BotId>('luca');
+  const defaultBotId: BotId = BOT_IDS[0] ?? 'luca';
+  const [selectedBot, setSelectedBot] = useState<BotId>(defaultBotId);
   const [legalState, setLegalState] = useState<{
     isOpen: boolean;
     botId: BotId;
     docType: LegalDocType;
   }>(() => {
-    const initial = typeof window !== 'undefined' ? parseLegalHash(window.location.hash) : null;
+    const initial = typeof window !== 'undefined' ? parseLegalHash(window.location.hash, BOT_IDS) : null;
     return initial
       ? { isOpen: true, botId: initial.botId, docType: initial.docType }
-      : { isOpen: false, botId: 'luca', docType: 'terms' };
+      : { isOpen: false, botId: defaultBotId, docType: 'terms' };
   });
 
   useEffect(() => {
     const handleHashChange = () => {
-      const parsed = parseLegalHash(window.location.hash);
+      const parsed = parseLegalHash(window.location.hash, BOT_IDS);
       if (parsed) {
         setLegalState({ isOpen: true, botId: parsed.botId, docType: parsed.docType });
       }
@@ -48,7 +49,7 @@ export default function App() {
 
   const closeLegal = useCallback(() => {
     setLegalState((prev) => ({ ...prev, isOpen: false }));
-    if (parseLegalHash(window.location.hash)) {
+    if (parseLegalHash(window.location.hash, BOT_IDS)) {
       window.history.replaceState(null, '', '#top');
     }
   }, []);
@@ -61,18 +62,19 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#090A0F] text-[#F4F5F8]">
-      <Navbar onOpenLegal={openLegal} />
+      <Navbar defaultBotId={defaultBotId} onOpenLegal={openLegal} />
 
       <main>
-        <Hero onSelectBotFocus={setSelectedBot} />
-        <BotShowcase onExploreCommands={handleExploreCommands} onOpenLegal={openLegal} />
-        <CommandExplorer selectedBot={selectedBot} onSelectBot={setSelectedBot} />
+        <Hero bots={BOTS} onSelectBotFocus={setSelectedBot} />
+        <BotShowcase bots={BOTS} onExploreCommands={handleExploreCommands} onOpenLegal={openLegal} />
+        <CommandExplorer bots={BOTS} selectedBot={selectedBot} onSelectBot={setSelectedBot} />
         <SupportSection />
       </main>
 
-      <Footer onOpenLegal={openLegal} />
+      <Footer bots={BOTS} onOpenLegal={openLegal} />
 
       <LegalModal
+        bots={BOTS}
         isOpen={legalState.isOpen}
         botId={legalState.botId}
         docType={legalState.docType}

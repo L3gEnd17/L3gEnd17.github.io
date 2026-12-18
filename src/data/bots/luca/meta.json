@@ -4,7 +4,7 @@
   "tagline": "An AI-powered Discord companion built with discord.py, multi-provider LLM fallback, multimodal understanding, voice synthesis, and persistent PostgreSQL memory.",
   "prefix": "la ",
   "role": "Personal Project",
-  "version": null,
+  "version": "1.0.0",
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
     "support": "https://buymeacoffee.com/L3gEnd"
@@ -121,5 +121,5 @@
       "description": "Delete Luca's message and re-sync memory"
     }
   ],
-  "updatedAt": "2026-12-18T17:49:03Z"
+  "updatedAt": "2026-12-18T18:21:28Z"
 }

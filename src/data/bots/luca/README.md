@@ -44,5 +44,7 @@ React on Luca's messages to interact with her replies:
 
 ## Security & Legal
 
+- See the **Terms of Service** tab on this page.
+- See the **Privacy Policy** tab on this page.
 - Contact **L3gEnd** on Discord for reporting security issues.
 - Released under the MIT License.

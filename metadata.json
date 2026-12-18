@@ -1,0 +1,6 @@
+{
+  "name": "L3gEnd — Discord Bot Developer Portfolio",
+  "description": "Independent Discord bot developer portfolio featuring Luca (AI companion) and §YNTRA (community & utility bot for §tarVerse).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

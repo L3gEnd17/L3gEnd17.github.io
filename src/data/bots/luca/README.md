@@ -12,7 +12,7 @@ An AI-powered Discord companion built with `discord.py`, multi-provider LLM fall
 - **Voice Replies:** Optional text-to-speech responses via ElevenLabs (`eleven-v3`, `eleven-multilingual-v2`) and Gemini Live TTS (`gemini-3.1-flash-live-preview`).
 - **Server & Personal Emojis / Stickers:** Uses usable custom server emojis and stickers as well as Luca's own Discord Application Emojis across both servers and DMs.
 - **Rolling Conversation Memory & Handover:** PostgreSQL-backed per-channel memory (capped at 100 messages) with dual-database sync, per-channel locks, and active-instance lease coordination for seamless local/cloud restarts.
-- **Built-In Web Endpoints:** Serves Terms of Service (`/terms`), Privacy Policy (`/privacy`), Home (`/`) landing page, `/invite`, and OAuth2 `/callback` pages directly from the lightweight HTTP listener.
+- **Built-In Web Endpoints:** Serves Home (`/`), Terms of Service (`/terms`), Privacy Policy (`/privacy`), Support Development (`/support`), `/invite`, and OAuth2 `/callback` pages directly from the lightweight HTTP listener.
 
 ---
 

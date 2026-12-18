@@ -36,7 +36,7 @@
     },
     {
       "title": "Built-In Web Endpoints",
-      "description": "Serves Terms of Service (/terms), Privacy Policy (/privacy), Home (/) landing page, /invite, and OAuth2 /callback pages directly from the lightweight HTTP listener."
+      "description": "Serves Home (/), Terms of Service (/terms), Privacy Policy (/privacy), Support Development (/support), /invite, and OAuth2 /callback pages directly from the lightweight HTTP listener."
     }
   ],
   "commands": [
@@ -121,5 +121,5 @@
       "description": "Delete Luca's message and re-sync memory"
     }
   ],
-  "updatedAt": "2026-12-18T18:21:28Z"
+  "updatedAt": "2026-12-18T19:49:52Z"
 }

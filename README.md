@@ -1,4 +1,4 @@
-# L3gEnd Hub
+# L3gEnd17.github.io
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=0B101A" alt="React 19" />
@@ -18,7 +18,7 @@ A sleek, static developer portfolio and bot documentation hub for **L3gEnd** —
 - **Unified Bot Showcase:** Renders consistent bot cards featuring role, tagline, optional `version`, formatted `updatedAt`, structured highlights, optional reaction controls, and bot-scoped community/invite links.
 - **Searchable Commands Table:** Semantic, accessible table with bot switcher tabs, category filters with live counts, full-text search across command names/prefixes/scopes/descriptions, and one-click copy.
 - **Safe Legal & README Viewer:** Modal viewer with hash-synced routes (`#<bot-id>-terms`, `#<bot-id>-privacy`, `#<bot-id>-readme`) powered by a strict allowlist HTML and Markdown renderer supporting GFM tables.
-- **Static Hosting Ready:** Built with root hosting (`base: '/'`) for deployment at `l3gend.ai.studio`, with artifact-free CI verification via GitHub Actions.
+- **Static Hosting Ready:** Built with root hosting (`base: '/'`) and GitHub Pages deployment for `L3gEnd17/L3gEnd17.github.io` via GitHub Actions.
 
 ---
 
@@ -45,6 +45,7 @@ src/data/bots/<bot-id>/
     feature_request.yml
   workflows/
     ci.yml
+    deploy.yml
   PULL_REQUEST_TEMPLATE.md
 src/
   components/

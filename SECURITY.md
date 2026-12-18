@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability, sanitization bypass, or privacy issue in **L3gEnd Hub**, please **do not open a public issue**.
+If you discover a security vulnerability, sanitization bypass, or privacy issue in **L3gEnd17.github.io**, please **do not open a public issue**.
 
 Instead, report it privately through one of the following channels:
 

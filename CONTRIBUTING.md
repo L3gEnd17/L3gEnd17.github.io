@@ -1,6 +1,6 @@
-# Contributing to L3gEnd Hub
+# Contributing to L3gEnd17.github.io
 
-Thanks for your interest in contributing to **L3gEnd Hub**!
+Thanks for your interest in contributing to **L3gEnd17.github.io**!
 
 ## Important Note on Bot Data
 

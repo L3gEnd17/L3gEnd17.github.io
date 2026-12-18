@@ -2,9 +2,13 @@ export type BotId = string;
 export type LegalDocType = 'terms' | 'privacy' | 'readme';
 export type BotAccent = 'indigo' | 'sky' | 'amber' | 'emerald';
 
+export interface BotHighlight {
+  title?: string;
+  description: string;
+}
+
 export interface BotCommandInput {
   name: string;
-  prefix?: string;
   category: string;
   scope: string;
   description: string;
@@ -13,86 +17,53 @@ export interface BotCommandInput {
 export interface BotCommand {
   id: string;
   bot: BotId;
-  category: string;
-  slash: string;
   name: string;
   prefix: string;
+  category: string;
   scope: string;
   description: string;
 }
 
-export interface BotLinks {
-  serverName?: string;
-  serverInvite?: string;
-  invite?: string;
-  support?: string;
-  website?: string;
-  docs?: string;
-}
-
-export interface ReactionControl {
+export interface BotReaction {
   emoji: string;
-  label: string;
-  action: string;
-  detail: string;
+  description: string;
 }
 
-export interface BotPillar {
-  title: string;
-  detail: string;
-}
-
-export interface BotModule {
-  id: string;
-  name: string;
-  commandGroup: string;
-  summary: string;
-  highlights: string[];
+export interface BotLinks {
+  developer: string;
+  support: string;
+  invite?: string;
+  community?: string;
 }
 
 export interface BotMetaJson {
   id: string;
   name: string;
-  alias?: string;
-  role: string;
   tagline: string;
   prefix: string;
-  version: string;
+  role: string;
+  version?: string | null;
   updatedAt: string;
-  accent?: BotAccent;
-  order?: number;
-  slashSupport?: boolean;
-  heroSummary?: string;
-  summaryLine?: string;
-  links?: BotLinks;
-  highlights: string[];
-  pillars?: BotPillar[];
-  reactions?: ReactionControl[];
-  modules?: BotModule[];
+  links: BotLinks;
+  highlights: Array<BotHighlight | string>;
   commands: BotCommandInput[];
+  reactions?: BotReaction[];
 }
 
 export interface BotRecord {
   id: string;
   name: string;
-  alias?: string;
-  role: string;
   tagline: string;
   prefix: string;
-  version: string;
+  role: string;
+  version: string | null;
   updatedAt: string;
   updatedLabel: string;
   accent: BotAccent;
-  order: number;
-  slashSupport: boolean;
-  heroSummary: string;
-  summaryLine: string;
   links: BotLinks;
-  highlights: string[];
-  pillars: BotPillar[];
-  reactions: ReactionControl[];
-  modules: BotModule[];
+  highlights: BotHighlight[];
   commands: BotCommand[];
+  reactions: BotReaction[];
   readmeMarkdown: string;
   termsHtml: string;
   privacyHtml: string;

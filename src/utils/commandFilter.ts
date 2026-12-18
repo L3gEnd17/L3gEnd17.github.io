@@ -36,7 +36,7 @@ export function filterCommands(
     if (category !== 'All' && cmd.category !== category) return false;
     if (!normalizedQuery) return true;
 
-    const haystack = `${cmd.slash} ${cmd.name} ${cmd.prefix} ${cmd.category} ${cmd.scope} ${cmd.description}`.toLowerCase();
+    const haystack = `${cmd.name} ${cmd.prefix} ${cmd.category} ${cmd.scope} ${cmd.description}`.toLowerCase();
     return haystack.includes(normalizedQuery);
   });
 }

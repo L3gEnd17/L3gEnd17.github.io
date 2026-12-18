@@ -53,25 +53,23 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
 
   return (
     <section id="top" className="relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24">
-      {/* Subtle non-intrusive radial lighting */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-72 max-w-4xl bg-gradient-to-b from-amber-500/[0.06] via-indigo-500/[0.04] to-transparent blur-3xl"
       />
 
-      <div className="relative mx-auto grid max-w-6xl items-stretch gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-        {/* Left Column: Primary Typography & Actions */}
+      <div className="relative mx-auto grid w-full max-w-[1800px] items-stretch gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10 xl:gap-16 xl:px-14">
         <div className="flex flex-col justify-between lg:col-span-7">
           <div>
             <p className="text-xs font-semibold tracking-[0.18em] text-amber-300 uppercase">
               {DEVELOPER_PROFILE.handle} · {DEVELOPER_PROFILE.title}
             </p>
 
-            <h1 className="mt-4 font-display text-[clamp(2.25rem,4.5vw,3.75rem)] leading-[1.08] font-bold tracking-tight text-white">
+            <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.25rem,4.2vw,4rem)] leading-[1.06] font-bold tracking-tight text-white">
               Building resilient Discord bots for AI conversation &amp; live communities.
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A8B0C4] sm:text-lg">
+            <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#A8B0C4] sm:text-lg">
               Independent software developer engineering high-uptime{' '}
               <span className="font-medium text-white">discord.py</span> and PostgreSQL systems—from multimodal AI
               companionship in <span className="font-medium text-indigo-300">{firstBot?.name ?? 'Luca'}</span> to
@@ -110,7 +108,6 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
             </div>
           </div>
 
-          {/* Unboxed key summary row */}
           <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.08] pt-6">
             <div>
               <dt className="text-xs font-medium text-[#7F879E]">Active Systems</dt>
@@ -129,7 +126,6 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
           </dl>
         </div>
 
-        {/* Right Column: Dynamic Bot Architectural Directory */}
         <div className="flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#11131C] p-6 sm:p-7 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
@@ -142,7 +138,7 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
             <div className="mt-5 space-y-4">
               {bots.map((bot) => {
                 const styles = ACCENT_CARD_STYLES[bot.accent];
-                const prefixBadge = [bot.prefix.trim(), bot.slashSupport ? '/' : ''].filter(Boolean).join(' · ');
+                const prefixBadge = [bot.prefix.trim(), '/'].filter(Boolean).join(' · ');
                 return (
                   <div key={bot.id} className={`rounded-xl border ${styles.border} bg-[#151826] p-4`}>
                     <div className="flex items-start justify-between gap-3">
@@ -151,11 +147,10 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
                         <div>
                           <h2 className="font-display text-base font-semibold text-white">
                             {bot.name}
-                            {bot.alias && (
-                              <>
-                                {' '}
-                                <span className="text-xs font-normal text-[#8C95AD]">({bot.alias})</span>
-                              </>
+                            {bot.version && (
+                              <span className="ml-2 font-mono text-[11px] font-normal text-[#8C95AD]">
+                                v{bot.version}
+                              </span>
                             )}
                           </h2>
                           <p className={`text-xs ${styles.role}`}>{bot.role}</p>
@@ -163,15 +158,18 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
                       </div>
                       <span className="font-mono text-xs text-[#9AA4BC]">{prefixBadge}</span>
                     </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-[#A8B0C4]">{bot.heroSummary}</p>
-                    <a
-                      href={`#${bot.id}-showcase`}
-                      onClick={() => onSelectBotFocus(bot.id)}
-                      className={`mt-3 inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${styles.link}`}
-                    >
-                      Inspect {bot.name} details
-                      <ArrowDownRight className="h-3.5 w-3.5" />
-                    </a>
+                    <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#A8B0C4]">{bot.tagline}</p>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <a
+                        href={`#${bot.id}-showcase`}
+                        onClick={() => onSelectBotFocus(bot.id)}
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors ${styles.link}`}
+                      >
+                        Inspect {bot.name} details
+                        <ArrowDownRight className="h-3.5 w-3.5" />
+                      </a>
+                      <span className="font-mono text-[11px] text-[#7F879E]">{bot.updatedLabel}</span>
+                    </div>
                   </div>
                 );
               })}
@@ -179,7 +177,7 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
           </div>
 
           <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs leading-relaxed text-[#7F879E]">
-            Both bots run on private source codebases and serve active Discord communities cleanly with{' '}
+            All bots run on private source codebases and support clean server data resets via{' '}
             <code className="text-[#C5CCD9]">/reset</code> and automated guild-removal cleanup.
           </p>
         </div>

@@ -7,11 +7,11 @@ interface FooterProps {
 }
 
 export function Footer({ bots, onOpenLegal }: FooterProps) {
-  const botSummary = bots.map((b) => (b.alias ? `${b.name} (${b.alias})` : b.name)).join(' & ');
+  const botSummary = bots.map((b) => b.name).join(' & ');
 
   return (
     <footer className="bg-[#090A0F] py-12">
-      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center">
+      <div className="mx-auto flex w-full max-w-[1800px] flex-col justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-10 xl:px-14">
         <div>
           <a href="#top" className="font-display text-lg font-bold tracking-tight text-white">
             {DEVELOPER_PROFILE.handle}

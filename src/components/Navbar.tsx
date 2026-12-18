@@ -17,7 +17,7 @@ export function Navbar({ defaultBotId, onOpenLegal }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#090A0F]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-[1800px] items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-14">
         {/* Zone 1: Single clean wordmark */}
         <a
           href="#top"

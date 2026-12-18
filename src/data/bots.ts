@@ -5,14 +5,13 @@ export type {
   BotAccent,
   BotCommand,
   BotCommandInput,
+  BotHighlight,
   BotId,
   BotLinks,
   BotMetaJson,
-  BotModule,
-  BotPillar,
+  BotReaction,
   BotRecord,
   LegalDocType,
-  ReactionControl,
 } from './botTypes';
 export { DEVELOPER_PROFILE };
 

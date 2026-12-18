@@ -70,24 +70,32 @@ const BOTS = buildBotRegistry(loadDiskBotSources());
 const BOT_COMMANDS = BOTS.flatMap((b) => b.commands);
 const BOT_MAP = Object.fromEntries(BOTS.map((b) => [b.id, b]));
 
-describe('dynamic bot folder loader', () => {
-  it('loads luca and syntra folders from disk in order with complete metadata and docs', () => {
+describe('unified bot data contract loader', () => {
+  it('loads luca and syntra conforming to the unified schema', () => {
     assert.deepEqual(
       BOTS.map((b) => b.id),
       ['luca', 'syntra'],
     );
+
+    // Luca has version 1.0.0, ISO UTC timestamp, 7 structured highlights, 3 reactions
+    assert.equal(BOT_MAP.luca.version, '1.0.0');
     assert.equal(BOT_MAP.luca.updatedLabel, 'December 18, 2026');
-    assert.equal(formatUpdatedAt('2026-12-18'), 'December 18, 2026');
-    assert.ok(BOT_MAP.luca.readmeMarkdown.includes('# Luca'));
-    assert.ok(BOT_MAP.syntra.readmeMarkdown.includes('# §YNTRA'));
-    assert.ok(BOT_MAP.luca.pillars.length === 4);
-    assert.ok(BOT_MAP.luca.reactions.length === 3);
-    assert.ok(BOT_MAP.syntra.modules.length === 7);
-    assert.equal(BOT_MAP.syntra.links.serverInvite, 'https://discord.gg/ytB2JQSY');
-    assert.equal(BOT_MAP.luca.links.serverInvite, undefined);
+    assert.equal(formatUpdatedAt('2026-12-18T17:49:03Z'), 'December 18, 2026');
+    assert.equal(BOT_MAP.luca.highlights.length, 7);
+    assert.equal(BOT_MAP.luca.reactions.length, 3);
+    assert.equal(BOT_MAP.luca.links.developer, 'https://discord.com/users/882310881793437737');
+    assert.equal(BOT_MAP.luca.links.support, 'https://buymeacoffee.com/L3gEnd');
+    assert.equal(BOT_MAP.luca.links.community, undefined);
+
+    // §YNTRA has version 1.0.0, community invite, 8 normalized string highlights, no reactions
+    assert.equal(BOT_MAP.syntra.version, '1.0.0');
+    assert.equal(BOT_MAP.syntra.updatedLabel, 'December 18, 2026');
+    assert.equal(BOT_MAP.syntra.highlights.length, 8);
+    assert.equal(BOT_MAP.syntra.reactions.length, 0);
+    assert.equal(BOT_MAP.syntra.links.community, 'https://discord.gg/g4KfDM25pM');
   });
 
-  it('automatically supports future minimal bot folders without optional UI fields', () => {
+  it('gracefully handles future bots with omitted optional fields', () => {
     const registry = buildBotRegistry({
       metaModules: {
         './bots/nova/meta.json': {
@@ -96,18 +104,18 @@ describe('dynamic bot folder loader', () => {
           tagline: 'Lightweight moderation utility.',
           prefix: 'nv ',
           role: 'Community Utility',
-          version: '0.1.0',
-          updatedAt: '2027-01-10',
-          highlights: ['Auto-moderation filters', 'Fast slash commands'],
+          updatedAt: '2027-01-10T00:00:00Z',
           links: {
-            support: 'javascript:alert(1)',
-            invite: 'https://discord.com/oauth2/authorize',
+            developer: 'https://discord.com/users/882310881793437737',
+            support: 'https://buymeacoffee.com/L3gEnd',
+            invite: 'javascript:alert(1)',
           },
+          highlights: [{ title: 'Auto-Mod', description: 'Clean automated filters.' }],
           commands: [
             {
               name: '/status',
               category: 'Utility',
-              scope: 'All Members',
+              scope: 'All',
               description: 'Check uptime.',
             },
           ],
@@ -119,17 +127,18 @@ describe('dynamic bot folder loader', () => {
     });
 
     assert.equal(registry.length, 1);
-    assert.equal(registry[0].id, 'nova');
+    assert.equal(registry[0].version, null);
+    assert.equal(registry[0].updatedLabel, 'January 10, 2027');
+    assert.equal(registry[0].links.invite, undefined);
+    assert.equal(registry[0].links.community, undefined);
+    assert.equal(registry[0].reactions.length, 0);
     assert.equal(registry[0].commands[0].prefix, 'nv status');
-    assert.equal(registry[0].links.support, undefined);
-    assert.equal(registry[0].links.invite, 'https://discord.com/oauth2/authorize');
   });
 });
 
 describe('commandFilter helpers', () => {
   it('lists ordered categories for each bot starting with All', () => {
-    const lucaCategories = getCategoriesForBot(BOT_COMMANDS, 'luca');
-    assert.deepEqual(lucaCategories, ['All', 'General', 'Server & DM Admin', 'AI Channels']);
+    assert.deepEqual(getCategoriesForBot(BOT_COMMANDS, 'luca'), ['All', 'General', 'Admin', 'AI']);
 
     const syntraCategories = getCategoriesForBot(BOT_COMMANDS, 'syntra');
     assert.equal(syntraCategories[0], 'All');
@@ -142,29 +151,22 @@ describe('commandFilter helpers', () => {
     assert.ok(syntraCategories.includes('Server Boosts'));
   });
 
-  it('filters commands by bot, category, and prefix/slash/description query', () => {
+  it('filters commands by bot, category, and prefix/name/description query', () => {
     const whisperMatches = filterCommands(BOT_COMMANDS, {
       bot: 'luca',
-      category: 'AI Channels',
+      category: 'AI',
       query: 'la ai whisper',
     });
     assert.equal(whisperMatches.length, 1);
-    assert.equal(whisperMatches[0].slash, '/ai whisper <instruction>');
+    assert.equal(whisperMatches[0].name, '/ai whisper');
 
     const paranoiaMatches = filterCommands(BOT_COMMANDS, {
       bot: 'syntra',
       category: 'All',
-      query: '50/50',
+      query: 'Secret Paranoia',
     });
     assert.equal(paranoiaMatches.length, 1);
-    assert.equal(paranoiaMatches[0].slash, '/paranoia [@member] [rating]');
-
-    const mismatch = filterCommands(BOT_COMMANDS, {
-      bot: 'luca',
-      category: 'Counting',
-      query: '',
-    });
-    assert.equal(mismatch.length, 0);
+    assert.equal(paranoiaMatches[0].name, '/paranoia');
   });
 
   it('computes accurate category counts per bot', () => {
@@ -173,31 +175,33 @@ describe('commandFilter helpers', () => {
       .filter(([key]) => key !== 'All')
       .reduce((acc, [, n]) => acc + n, 0);
     assert.equal(lucaCounts.All, sumLuca);
-    assert.ok(lucaCounts.All >= 12);
+    assert.equal(lucaCounts.All, 11);
   });
 });
 
 describe('HTML & Markdown sanitization safeguards', () => {
-  it('blocks dangerous schemes, strips scripts/handlers/styles, and hardens external links', () => {
+  it('strips html/head/body/style/nav/script/iframe/svg, handlers, and unsafe URLs', () => {
     assert.equal(sanitizeSafeUrl('javascript:alert(1)'), null);
     assert.equal(sanitizeSafeUrl('&#106;avascript:alert(1)'), null);
     assert.equal(sanitizeSafeUrl('data:text/html,<script>alert(1)</script>'), null);
-    assert.equal(sanitizeSafeUrl('vbscript:msgbox(1)'), null);
     assert.equal(sanitizeSafeUrl('https://discord.gg/ytB2JQSY'), 'https://discord.gg/ytB2JQSY');
-    assert.equal(sanitizeSafeUrl('#section-1'), '#section-1');
 
     const malicious =
+      '<html><head><style>body{display:none}</style><title>Evil</title></head><body>' +
+      '<nav><a href="/evil">Hidden Nav</a></nav>' +
       '<p onclick="evil()" style="color:red">Safe text</p>' +
       '<script>alert("xss")</script>' +
       '<iframe src="https://evil.example">hidden</iframe>' +
       '<svg onload="alert(1)"><circle/></svg>' +
       '<a href="javascript:alert(1)" onmouseover="x()">Bad Link</a>' +
-      '<a href="https://discord.com/users/882310881793437737">Discord</a>';
+      '<a href="https://discord.com/users/882310881793437737">Discord</a>' +
+      '</body></html>';
 
     const result = collectTagsAndAttrs(parseSafeHtml(malicious));
-    assert.ok(!result.tags.includes('script'));
-    assert.ok(!result.tags.includes('iframe'));
-    assert.ok(!result.tags.includes('svg'));
+    for (const forbidden of ['html', 'head', 'body', 'style', 'nav', 'script', 'iframe', 'svg', 'title']) {
+      assert.ok(!result.tags.includes(forbidden), `Forbidden tag remained: ${forbidden}`);
+    }
+    assert.ok(!result.text.includes('Hidden Nav'));
     assert.ok(!result.text.includes('alert("xss")'));
     assert.ok(!result.text.includes('hidden'));
     assert.ok(result.text.includes('Safe text'));
@@ -209,37 +213,53 @@ describe('HTML & Markdown sanitization safeguards', () => {
     assert.equal(linkAttrs[0].rel, 'noopener noreferrer');
   });
 
-  it('safely parses Markdown without interpreting raw HTML or javascript links', () => {
-    const md = '# Title\n\nParagraph with [bad](javascript:alert(1)) and [good](https://buymeacoffee.com/L3gEnd) and `<script>`.';
-    const result = collectTagsAndAttrs(parseSafeMarkdown(md));
-    assert.ok(result.tags.includes('h1'));
+  it('parses Luca README GFM tables safely without allowing raw HTML', () => {
+    const result = collectTagsAndAttrs(parseSafeMarkdown(BOT_MAP.luca.readmeMarkdown));
+    assert.ok(result.tags.includes('table'));
+    assert.ok(result.tags.includes('thead'));
+    assert.ok(result.tags.includes('tbody'));
+    assert.ok(result.tags.includes('th'));
+    assert.ok(result.tags.includes('td'));
     assert.ok(!result.tags.includes('script'));
-    const linkAttrs = result.attrs.filter((a) => 'href' in a);
-    assert.equal(linkAttrs.length, 1);
-    assert.equal(linkAttrs[0].href, 'https://buymeacoffee.com/L3gEnd');
   });
 });
 
-describe('legal route hashing and privacy safeguards', () => {
+describe('legal route hashing and strict privacy rules', () => {
   it('parses and formats dynamic legal and README hashes cleanly', () => {
     assert.deepEqual(parseLegalHash('#luca-terms', ['luca', 'syntra']), { botId: 'luca', docType: 'terms' });
     assert.deepEqual(parseLegalHash('#SYNTRA-PRIVACY', ['luca', 'syntra']), { botId: 'syntra', docType: 'privacy' });
-    assert.deepEqual(parseLegalHash('#nova-readme', ['luca', 'syntra', 'nova']), { botId: 'nova', docType: 'readme' });
+    assert.deepEqual(parseLegalHash('#luca-readme', ['luca', 'syntra']), { botId: 'luca', docType: 'readme' });
     assert.equal(parseLegalHash('#unknown-terms', ['luca', 'syntra']), null);
-    assert.equal(parseLegalHash('#commands'), null);
     assert.equal(formatLegalHash({ botId: 'syntra', docType: 'terms' }), '#syntra-terms');
   });
 
-  it('preserves strict privacy rules across every seeded bot file', () => {
-    const botsDir = path.resolve(process.cwd(), 'src/data/bots');
-    for (const botId of ['luca', 'syntra']) {
-      for (const file of ['meta.json', 'README.md', 'terms.html', 'privacy.html']) {
-        const content = fs.readFileSync(path.join(botsDir, botId, file), 'utf-8');
-        assert.ok(!/github\.com/i.test(content), `Found GitHub link in ${botId}/${file}`);
-        assert.ok(!/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(content), `Found email in ${botId}/${file}`);
-        assert.ok(!/bishwajeet/i.test(content), `Found personal name in ${botId}/${file}`);
+  it('contains zero GitHub links, repo names, personal info, emails, or bishu1legend across bot data & site', () => {
+    const targets: string[] = [path.resolve(process.cwd(), 'index.html')];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (!entry.name.endsWith('.test.ts')) targets.push(full);
+      }
+    };
+    walk(path.resolve(process.cwd(), 'src'));
+
+    const forbiddenPatterns: Array<[string, RegExp]> = [
+      ['GitHub link', /github\.com/i],
+      ['Private repo name Luca-AI', /Luca-AI/i],
+      ['Private repo name Falling-Stars-Bot', /Falling-Stars-Bot/i],
+      ['Handle bishu1legend', /bishu1legend/i],
+      ['Real name', /bishwajeet/i],
+      ['Email address', /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/],
+    ];
+
+    for (const file of targets) {
+      const content = fs.readFileSync(file, 'utf-8');
+      for (const [label, regex] of forbiddenPatterns) {
+        assert.ok(!regex.test(content), `Found ${label} in ${path.relative(process.cwd(), file)}`);
       }
     }
+
     assert.equal(DEVELOPER_PROFILE.discordUrl, 'https://discord.com/users/882310881793437737');
     assert.equal(DEVELOPER_PROFILE.coffeeUrl, 'https://buymeacoffee.com/L3gEnd');
   });

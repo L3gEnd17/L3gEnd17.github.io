@@ -76,6 +76,7 @@ const VOID_TAGS = new Set<string>(['br', 'hr']);
 const DROP_CONTENT_TAGS = new Set<string>([
   'script',
   'style',
+  'nav',
   'iframe',
   'object',
   'embed',
@@ -135,7 +136,6 @@ export function decodeHtmlEntities(input: string): string {
 
 export function sanitizeSafeUrl(raw: string | undefined | null): string | null {
   if (!raw) return null;
-  // Strip ASCII control characters and whitespace tricks before inspecting the scheme
   const cleaned = decodeHtmlEntities(raw)
     .replace(/[\u0000-\u001f\u007f]+/g, '')
     .trim();
@@ -192,15 +192,14 @@ function parseSafeAttributes(tag: string, rawAttrs: string): Record<string, stri
 }
 
 /**
- * Pure, allowlist-based HTML parser that produces safe React-renderable AST nodes.
- * Never uses innerHTML or dangerouslySetInnerHTML, strips dangerous containers and
- * their contents, drops all inline handlers/styles, and validates every URL.
+ * Pure, allowlist-based HTML fragment parser returning safe React-renderable AST nodes.
+ * Strips script/style/nav/head/iframe/svg/form containers and contents, unwraps
+ * document wrappers (html/body), drops inline event handlers/styles, and validates URLs.
  */
 export function parseSafeHtml(html: string): SafeHtmlNode[] {
   const root: SafeElementNode = { type: 'element', tag: 'div', attrs: {}, children: [] };
   const stack: SafeElementNode[] = [root];
 
-  // Remove HTML comments completely before tokenizing
   const withoutComments = html.replace(/<!--[\s\S]*?-->/g, '');
   const tokenRegex = /<\/?([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>|([^<]+)/g;
 
@@ -218,8 +217,7 @@ export function parseSafeHtml(html: string): SafeHtmlNode[] {
       if (droppingTag) continue;
       const decoded = decodeHtmlEntities(textChunk);
       if (decoded.length === 0) continue;
-      const parent = stack[stack.length - 1];
-      parent.children.push({ type: 'text', value: decoded });
+      stack[stack.length - 1].children.push({ type: 'text', value: decoded });
       continue;
     }
 
@@ -262,7 +260,6 @@ export function parseSafeHtml(html: string): SafeHtmlNode[] {
     }
 
     if (!ALLOWED_TAGS.has(tag)) {
-      // Unwrap disallowed non-dangerous container tags so safe text content remains readable
       continue;
     }
 
@@ -342,10 +339,29 @@ function parseInlineMarkdown(text: string): SafeHtmlNode[] {
   return nodes;
 }
 
+function isTableRow(line: string): boolean {
+  const trimmed = line.trim();
+  return trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.length > 2;
+}
+
+function isTableSeparator(line: string): boolean {
+  const cells = splitTableRow(line);
+  return cells.length > 0 && cells.every((cell) => /^:?-{2,}:?$/.test(cell));
+}
+
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
 /**
- * Pure, safe Markdown-to-AST parser supporting headings, paragraphs, unordered/ordered
- * lists, blockquotes, fenced code blocks, horizontal rules, inline code, bold, italic,
- * and validated links. Never interprets raw HTML inside Markdown.
+ * Pure, safe Markdown-to-AST parser supporting headings, paragraphs, lists, GFM tables,
+ * blockquotes, fenced code blocks, horizontal rules, inline code, bold, italic, and
+ * validated links. Never interprets raw HTML inside Markdown.
  */
 export function parseSafeMarkdown(markdown: string): SafeHtmlNode[] {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
@@ -353,8 +369,7 @@ export function parseSafeMarkdown(markdown: string): SafeHtmlNode[] {
   let i = 0;
 
   while (i < lines.length) {
-    const line = lines[i];
-    const trimmed = line.trim();
+    const trimmed = lines[i].trim();
 
     if (!trimmed) {
       i += 1;
@@ -388,6 +403,59 @@ export function parseSafeMarkdown(markdown: string): SafeHtmlNode[] {
     if (/^---+$/.test(trimmed)) {
       nodes.push({ type: 'element', tag: 'hr', attrs: {}, children: [] });
       i += 1;
+      continue;
+    }
+
+    // GFM Table support
+    if (i + 1 < lines.length && isTableRow(lines[i]) && isTableSeparator(lines[i + 1])) {
+      const headers = splitTableRow(lines[i]);
+      i += 2;
+      const bodyRows: string[][] = [];
+      while (i < lines.length && isTableRow(lines[i])) {
+        bodyRows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      nodes.push({
+        type: 'element',
+        tag: 'table',
+        attrs: {},
+        children: [
+          {
+            type: 'element',
+            tag: 'thead',
+            attrs: {},
+            children: [
+              {
+                type: 'element',
+                tag: 'tr',
+                attrs: {},
+                children: headers.map((header) => ({
+                  type: 'element',
+                  tag: 'th',
+                  attrs: {},
+                  children: parseInlineMarkdown(header),
+                })),
+              },
+            ],
+          },
+          {
+            type: 'element',
+            tag: 'tbody',
+            attrs: {},
+            children: bodyRows.map((row) => ({
+              type: 'element',
+              tag: 'tr',
+              attrs: {},
+              children: headers.map((_, colIdx) => ({
+                type: 'element',
+                tag: 'td',
+                attrs: {},
+                children: parseInlineMarkdown(row[colIdx] ?? ''),
+              })),
+            })),
+          },
+        ],
+      });
       continue;
     }
 
@@ -454,7 +522,8 @@ export function parseSafeMarkdown(markdown: string): SafeHtmlNode[] {
     while (
       i < lines.length &&
       lines[i].trim() !== '' &&
-      !/^(#{1,4}\s+|[-*]\s+|\d+\.\s+|>|```|---+$)/.test(lines[i].trim())
+      !/^(#{1,4}\s+|[-*]\s+|\d+\.\s+|>|```|---+$)/.test(lines[i].trim()) &&
+      !(i + 1 < lines.length && isTableRow(lines[i]) && isTableSeparator(lines[i + 1]))
     ) {
       paragraphLines.push(lines[i].trim());
       i += 1;

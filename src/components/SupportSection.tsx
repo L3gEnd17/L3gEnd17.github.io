@@ -4,7 +4,7 @@ import { DEVELOPER_PROFILE } from '../data/botTypes';
 export function SupportSection() {
   return (
     <section id="support" className="border-b border-white/[0.08] py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-col justify-between gap-8 rounded-2xl border border-amber-400/20 bg-[#11131C] p-7 sm:p-10 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-[0.18em] text-amber-300 uppercase">Support the Developer</p>

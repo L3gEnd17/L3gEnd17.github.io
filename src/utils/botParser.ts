@@ -1,4 +1,4 @@
-import { BotAccent, BotCommand, BotLinks, BotMetaJson, BotRecord } from '../data/botTypes';
+import { BotAccent, BotCommand, BotLinks, BotMetaJson, BotRecord, DEVELOPER_PROFILE } from '../data/botTypes';
 import { sanitizeSafeUrl } from './sanitizeHtml';
 
 export interface BotGlobSources {
@@ -8,7 +8,15 @@ export interface BotGlobSources {
   privacyModules: Record<string, string>;
 }
 
-const VALID_ACCENTS = new Set<BotAccent>(['indigo', 'sky', 'amber', 'emerald']);
+const PREFERRED_ORDER: Record<string, number> = {
+  luca: 0,
+  syntra: 1,
+};
+
+const KNOWN_ACCENTS: Record<string, BotAccent> = {
+  luca: 'indigo',
+  syntra: 'sky',
+};
 
 function extractBotFolderId(modulePath: string): string | null {
   const match = modulePath.match(/\/bots\/([^/]+)\/[^/]+$/);
@@ -26,36 +34,49 @@ function indexByFolder<T>(modules: Record<string, T>): Record<string, T> {
   return indexed;
 }
 
-function sanitizeLinks(links: BotLinks | undefined): BotLinks {
-  if (!links) return {};
-  const result: BotLinks = {};
-  if (typeof links.serverName === 'string' && links.serverName.trim()) {
-    result.serverName = links.serverName.trim();
-  }
-  for (const key of ['serverInvite', 'invite', 'support', 'website', 'docs'] as const) {
-    const safeUrl = sanitizeSafeUrl(links[key]);
-    if (safeUrl) {
-      result[key] = safeUrl;
-    }
-  }
-  return result;
+function sanitizeLinks(rawLinks: BotLinks | undefined): BotLinks {
+  const developer = sanitizeSafeUrl(rawLinks?.developer) ?? DEVELOPER_PROFILE.discordUrl;
+  const support = sanitizeSafeUrl(rawLinks?.support) ?? DEVELOPER_PROFILE.coffeeUrl;
+  const invite = sanitizeSafeUrl(rawLinks?.invite) ?? undefined;
+  const community = sanitizeSafeUrl(rawLinks?.community) ?? undefined;
+
+  return {
+    developer,
+    support,
+    ...(invite ? { invite } : {}),
+    ...(community ? { community } : {}),
+  };
 }
 
 export function formatUpdatedAt(value: string): string {
   const trimmed = value.trim();
-  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!isoMatch) return trimmed;
-  const year = Number.parseInt(isoMatch[1], 10);
-  const month = Number.parseInt(isoMatch[2], 10) - 1;
-  const day = Number.parseInt(isoMatch[3], 10);
-  const date = new Date(Date.UTC(year, month, day));
-  if (Number.isNaN(date.getTime())) return trimmed;
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
+  const isoDateMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoDateMatch) {
+    const year = Number.parseInt(isoDateMatch[1], 10);
+    const month = Number.parseInt(isoDateMatch[2], 10) - 1;
+    const day = Number.parseInt(isoDateMatch[3], 10);
+    const date = new Date(Date.UTC(year, month, day));
+    if (!Number.isNaN(date.getTime())) {
+      return new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(date);
+    }
+  }
+
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime()) && /^\d{4}-\d{2}-\d{2}T/.test(trimmed)) {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(parsed);
+  }
+
+  return trimmed;
 }
 
 function slugifyCommand(botId: string, name: string, index: number): string {
@@ -75,9 +96,9 @@ function derivePrefixCommand(botPrefix: string, commandName: string): string {
   return `${cleanPrefix} ${withoutSlash}`;
 }
 
-function resolveAccent(accent: string | undefined, index: number): BotAccent {
-  if (accent && VALID_ACCENTS.has(accent as BotAccent)) {
-    return accent as BotAccent;
+function resolveAccent(botId: string, index: number): BotAccent {
+  if (KNOWN_ACCENTS[botId]) {
+    return KNOWN_ACCENTS[botId];
   }
   const cycle: BotAccent[] = ['indigo', 'sky', 'amber', 'emerald'];
   return cycle[index % cycle.length];
@@ -89,9 +110,9 @@ export function buildBotRegistry(sources: BotGlobSources): BotRecord[] {
   const termsById = indexByFolder(sources.termsModules);
   const privacyById = indexByFolder(sources.privacyModules);
 
-  const rawEntries = Object.entries(metaById).sort(([idA, metaA], [idB, metaB]) => {
-    const orderA = typeof metaA.order === 'number' ? metaA.order : 999;
-    const orderB = typeof metaB.order === 'number' ? metaB.order : 999;
+  const rawEntries = Object.entries(metaById).sort(([idA], [idB]) => {
+    const orderA = PREFERRED_ORDER[idA] ?? 100;
+    const orderB = PREFERRED_ORDER[idB] ?? 100;
     if (orderA !== orderB) return orderA - orderB;
     return idA.localeCompare(idB);
   });
@@ -99,44 +120,65 @@ export function buildBotRegistry(sources: BotGlobSources): BotRecord[] {
   return rawEntries.map(([folderId, raw], index) => {
     const id = (raw.id || folderId).trim().toLowerCase();
     const prefix = raw.prefix ?? '';
-    const links = sanitizeLinks(raw.links);
+    const version =
+      typeof raw.version === 'string' && raw.version.trim().length > 0 ? raw.version.trim() : null;
+    const updatedAt = typeof raw.updatedAt === 'string' ? raw.updatedAt : '';
 
     const commands: BotCommand[] = (raw.commands ?? []).map((cmd, cmdIdx) => ({
       id: slugifyCommand(id, cmd.name, cmdIdx),
       bot: id,
-      category: cmd.category,
-      slash: cmd.name,
       name: cmd.name,
-      prefix: cmd.prefix ?? derivePrefixCommand(prefix, cmd.name),
+      prefix: derivePrefixCommand(prefix, cmd.name),
+      category: cmd.category,
       scope: cmd.scope,
       description: cmd.description,
     }));
 
-    const defaultSummary = `Version ${raw.version} · Prefix ${prefix.trim() || 'slash /'}${
-      links.serverName ? ` · Home Community: ${links.serverName}` : ''
-    }`;
+    const highlights = Array.isArray(raw.highlights)
+      ? raw.highlights.flatMap((item) => {
+          if (typeof item === 'string' && item.trim().length > 0) {
+            return [{ description: item.trim() }];
+          }
+          if (
+            item &&
+            typeof item === 'object' &&
+            typeof item.description === 'string' &&
+            item.description.trim().length > 0
+          ) {
+            return [
+              {
+                ...(typeof item.title === 'string' && item.title.trim().length > 0
+                  ? { title: item.title.trim() }
+                  : {}),
+                description: item.description.trim(),
+              },
+            ];
+          }
+          return [];
+        })
+      : [];
+
+    const reactions = Array.isArray(raw.reactions)
+      ? raw.reactions.filter(
+          (item): item is { emoji: string; description: string } =>
+            Boolean(item && typeof item.emoji === 'string' && typeof item.description === 'string'),
+        )
+      : [];
 
     return {
       id,
       name: raw.name,
-      alias: raw.alias,
-      role: raw.role,
       tagline: raw.tagline,
       prefix,
-      version: raw.version,
-      updatedAt: raw.updatedAt,
-      updatedLabel: formatUpdatedAt(raw.updatedAt),
-      accent: resolveAccent(raw.accent, index),
-      order: typeof raw.order === 'number' ? raw.order : 999,
-      slashSupport: raw.slashSupport !== false,
-      heroSummary: raw.heroSummary ?? raw.tagline,
-      summaryLine: raw.summaryLine ?? defaultSummary,
-      links,
-      highlights: Array.isArray(raw.highlights) ? raw.highlights : [],
-      pillars: Array.isArray(raw.pillars) ? raw.pillars : [],
-      reactions: Array.isArray(raw.reactions) ? raw.reactions : [],
-      modules: Array.isArray(raw.modules) ? raw.modules : [],
+      role: raw.role,
+      version,
+      updatedAt,
+      updatedLabel: updatedAt ? formatUpdatedAt(updatedAt) : 'Unknown',
+      accent: resolveAccent(id, index),
+      links: sanitizeLinks(raw.links),
+      highlights,
       commands,
+      reactions,
       readmeMarkdown: readmeById[folderId] ?? '',
       termsHtml: termsById[folderId] ?? '<p>Terms of Service are not yet available for this bot.</p>',
       privacyHtml: privacyById[folderId] ?? '<p>Privacy Policy is not yet available for this bot.</p>',

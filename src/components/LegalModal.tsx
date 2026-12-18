@@ -26,6 +26,13 @@ const DOC_TITLES: Record<LegalDocType, string> = {
   readme: 'Public README',
 };
 
+function getCommunityText(bot: BotRecord): string {
+  if (bot.id === 'syntra' && bot.role.includes('§tarVerse')) {
+    return '§tarVerse ✨ Discord Server';
+  }
+  return 'Community Discord Server';
+}
+
 export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, onClose }: LegalModalProps) {
   useEffect(() => {
     if (!isOpen) return;
@@ -49,7 +56,13 @@ export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, on
 
   if (!isOpen || !activeBot) return null;
 
-  const displayName = activeBot.alias ? `${activeBot.name} (${activeBot.alias})` : activeBot.name;
+  const metaLine = [
+    activeBot.name,
+    activeBot.version ? `v${activeBot.version}` : null,
+    `Updated ${activeBot.updatedLabel}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div
@@ -60,16 +73,13 @@ export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, on
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#11131C] shadow-2xl"
+        className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#11131C] shadow-2xl xl:max-w-4xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header & Switchers */}
         <div className="border-b border-white/[0.08] bg-[#141724] px-6 py-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-xs text-[#8C95AD]">
-                {displayName} · v{activeBot.version} · Last updated {activeBot.updatedLabel}
-              </p>
+              <p className="font-mono text-xs text-[#8C95AD]">{metaLine}</p>
               <h2 id="legal-modal-title" className="mt-1 font-display text-2xl font-bold text-white">
                 {DOC_TITLES[docType]}
               </h2>
@@ -86,26 +96,21 @@ export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, on
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            {/* Dynamic Bot Switcher */}
             <div className="inline-flex flex-wrap rounded-lg border border-white/[0.1] bg-[#0D0F17] p-1">
-              {bots.map((bot) => {
-                const label = bot.alias ? `${bot.name} (${bot.alias})` : bot.name;
-                return (
-                  <button
-                    key={bot.id}
-                    type="button"
-                    onClick={() => onChangeSelection(bot.id, docType)}
-                    className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
-                      bot.id === activeBot.id ? ACTIVE_BOT_TAB[bot.accent] : 'text-[#9AA4BC] hover:text-white'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+              {bots.map((bot) => (
+                <button
+                  key={bot.id}
+                  type="button"
+                  onClick={() => onChangeSelection(bot.id, docType)}
+                  className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    bot.id === activeBot.id ? ACTIVE_BOT_TAB[bot.accent] : 'text-[#9AA4BC] hover:text-white'
+                  }`}
+                >
+                  {bot.name}
+                </button>
+              ))}
             </div>
 
-            {/* Document Type Switcher */}
             <div className="inline-flex rounded-lg border border-white/[0.1] bg-[#0D0F17] p-1">
               <button
                 type="button"
@@ -138,13 +143,12 @@ export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, on
           </div>
         </div>
 
-        {/* Scrollable Sanitized Document Content */}
         <div className="overflow-y-auto px-6 py-6">
           <SafeHtml nodes={renderedNodes} />
 
           <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/[0.08] pt-5 text-xs">
             <a
-              href={DEVELOPER_PROFILE.discordUrl}
+              href={activeBot.links.developer}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-amber-300 hover:text-amber-200"
@@ -153,14 +157,14 @@ export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, on
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
 
-            {activeBot.links.serverInvite && (
+            {activeBot.links.community && (
               <a
-                href={activeBot.links.serverInvite}
+                href={activeBot.links.community}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-sky-300 hover:text-sky-200"
               >
-                {activeBot.links.serverName ? `${activeBot.links.serverName} Discord Server` : 'Community Server'}
+                {getCommunityText(activeBot)}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}

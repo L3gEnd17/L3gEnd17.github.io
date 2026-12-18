@@ -21,9 +21,9 @@ function renderElement(node: SafeElementNode, key: string): ReactNode {
       );
     case 'h2':
       return (
-        <h4 key={key} title={title} className="mt-6 font-display text-base font-semibold text-white first:mt-0">
+        <h2 key={key} title={title} className="mt-6 font-display text-base font-semibold text-white first:mt-0">
           {children}
-        </h4>
+        </h2>
       );
     case 'h3':
       return (

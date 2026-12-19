@@ -5,21 +5,45 @@
   "prefix": "fs",
   "role": "§tarVerse Community Bot",
   "version": "1.0.0",
-  "updatedAt": "2026-12-19T16:42:56Z",
+  "updatedAt": "2026-12-19T17:19:18Z",
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
-    "community": "https://discord.gg/g4KfDM25pM",
-    "support": "https://buymeacoffee.com/L3gEnd"
+    "support": "https://buymeacoffee.com/L3gEnd",
+    "community": "https://discord.gg/g4KfDM25pM"
   },
   "highlights": [
-    "Interactive /setup dashboard and permission-aware /help browser",
-    "Message, voice, and reaction XP leveling with role rewards, multipliers, and Highlights recaps",
-    "Customizable server boost & unboost announcements, thank-you DMs, reward roles, and /boost test",
-    "6-category server logging with audit-log attribution, invite tracking, and ignore filters",
-    "Strict or casual counting games with math expressions, streaks, milestones, and chance rules",
-    "Timezone-aware daily birthday greetings with customizable templates and alert roles",
-    "Real-time YouTube WebSub upload & Shorts notifications with automatic RSS fallback",
-    "Truth or Dare, Would You Rather, Never Have I Ever, and Paranoia with custom prompts"
+    {
+      "title": "Setup & Help",
+      "description": "Interactive /setup dashboard and permission-aware /help browser."
+    },
+    {
+      "title": "Leveling & XP",
+      "description": "Message, voice, and reaction XP leveling with role rewards, multipliers, and Highlights recaps."
+    },
+    {
+      "title": "Server Boosts",
+      "description": "Customizable boost & unboost announcements, thank-you DMs, reward roles, and /boost test."
+    },
+    {
+      "title": "Server Logging",
+      "description": "6-category server logging with audit-log attribution, invite tracking, and ignore filters."
+    },
+    {
+      "title": "Counting Games",
+      "description": "Strict or casual counting games with math expressions, streaks, milestones, and chance rules."
+    },
+    {
+      "title": "Birthdays",
+      "description": "Timezone-aware daily birthday greetings with customizable templates and alert roles."
+    },
+    {
+      "title": "YouTube Alerts",
+      "description": "Real-time YouTube WebSub upload & Shorts notifications with automatic RSS fallback."
+    },
+    {
+      "title": "Party Games",
+      "description": "Truth or Dare, Would You Rather, Never Have I Ever, and Paranoia with custom prompts."
+    }
   ],
   "commands": [
     {

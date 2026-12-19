@@ -52,7 +52,7 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
   const secondBot = bots[1];
 
   return (
-    <section id="top" className="relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24">
+    <section className="relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-72 max-w-4xl bg-gradient-to-b from-amber-500/[0.06] via-indigo-500/[0.04] to-transparent blur-3xl"

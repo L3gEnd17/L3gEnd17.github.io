@@ -61,7 +61,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#090A0F] text-[#F4F5F8]">
+    <div id="top" className="min-h-screen bg-[#090A0F] text-[#F4F5F8]">
       <Navbar defaultBotId={defaultBotId} onOpenLegal={openLegal} />
 
       <main>

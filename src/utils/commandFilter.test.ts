@@ -79,23 +79,25 @@ describe('unified bot data contract loader', () => {
 
     // Luca has version 1.0.0, ISO UTC timestamp, 7 structured highlights, 3 reactions
     assert.equal(BOT_MAP.luca.version, '1.0.0');
-    assert.equal(BOT_MAP.luca.updatedLabel, 'December 18, 2026');
-    assert.equal(formatUpdatedAt('2026-12-18T17:49:03Z'), 'December 18, 2026');
+    assert.equal(BOT_MAP.luca.updatedLabel, 'December 19, 2026');
+    assert.equal(formatUpdatedAt('2026-12-19T17:15:22Z'), 'December 19, 2026');
     assert.equal(BOT_MAP.luca.highlights.length, 7);
+    assert.ok(BOT_MAP.luca.highlights.every((h) => h.title.length > 0 && h.description.length > 0));
     assert.equal(BOT_MAP.luca.reactions.length, 3);
     assert.equal(BOT_MAP.luca.links.developer, 'https://discord.com/users/882310881793437737');
     assert.equal(BOT_MAP.luca.links.support, 'https://buymeacoffee.com/L3gEnd');
     assert.equal(BOT_MAP.luca.links.community, undefined);
 
-    // §YNTRA has version 1.0.0, community invite, 8 normalized string highlights, no reactions
+    // §YNTRA has version 1.0.0, community invite, 8 structured highlights, no reactions
     assert.equal(BOT_MAP.syntra.version, '1.0.0');
-    assert.equal(BOT_MAP.syntra.updatedLabel, 'December 18, 2026');
+    assert.equal(BOT_MAP.syntra.updatedLabel, 'December 19, 2026');
     assert.equal(BOT_MAP.syntra.highlights.length, 8);
+    assert.ok(BOT_MAP.syntra.highlights.every((h) => h.title.length > 0 && h.description.length > 0));
     assert.equal(BOT_MAP.syntra.reactions.length, 0);
     assert.equal(BOT_MAP.syntra.links.community, 'https://discord.gg/g4KfDM25pM');
   });
 
-  it('gracefully handles future bots with omitted optional fields', () => {
+  it('gracefully handles future bots with omitted and populated optional fields', () => {
     const registry = buildBotRegistry({
       metaModules: {
         './bots/nova/meta.json': {
@@ -104,21 +106,34 @@ describe('unified bot data contract loader', () => {
           tagline: 'Lightweight moderation utility.',
           prefix: 'nv ',
           role: 'Community Utility',
+          version: null,
           updatedAt: '2027-01-10T00:00:00Z',
           links: {
             developer: 'https://discord.com/users/882310881793437737',
             support: 'https://buymeacoffee.com/L3gEnd',
             invite: 'javascript:alert(1)',
+            docs: 'https://docs.example.com',
           },
           highlights: [{ title: 'Auto-Mod', description: 'Clean automated filters.' }],
           commands: [
             {
               name: '/status',
-              category: 'Utility',
-              scope: 'All',
+              category: 'General',
+              scope: 'Global',
               description: 'Check uptime.',
             },
           ],
+          badges: ['Slash Commands'],
+          permissions: {
+            integer: '274878221376',
+            scopes: ['bot', 'applications.commands'],
+            intents: ['guilds'],
+          },
+          stats: [{ label: 'Modules', value: '3' }],
+          integrations: [{ name: 'PostgreSQL', description: 'Per-server settings.' }],
+          faq: [{ question: 'How do I reset?', answer: 'Run /reset.' }],
+          changelog: [{ version: '0.1.0', date: '2027-01-10', summary: 'Initial beta.' }],
+          extras: { beta: true },
         },
       },
       readmeModules: { './bots/nova/README.md': '# Nova\n\nMinimal bot README.' },
@@ -131,17 +146,54 @@ describe('unified bot data contract loader', () => {
     assert.equal(registry[0].updatedLabel, 'January 10, 2027');
     assert.equal(registry[0].links.invite, undefined);
     assert.equal(registry[0].links.community, undefined);
+    assert.equal(registry[0].links.docs, 'https://docs.example.com/');
     assert.equal(registry[0].reactions.length, 0);
+    assert.deepEqual(registry[0].badges, ['Slash Commands']);
+    assert.equal(registry[0].permissions?.integer, '274878221376');
+    assert.equal(registry[0].stats?.[0].label, 'Modules');
+    assert.equal(registry[0].integrations?.[0].name, 'PostgreSQL');
+    assert.equal(registry[0].faq?.[0].question, 'How do I reset?');
+    assert.equal(registry[0].changelog?.[0].version, '0.1.0');
+    assert.deepEqual(registry[0].extras, { beta: true });
     assert.equal(registry[0].commands[0].prefix, 'nv status');
+  });
+
+  it('drops non-canonical plain-string highlights in botParser', () => {
+    const registry = buildBotRegistry({
+      metaModules: {
+        './bots/drift/meta.json': {
+          id: 'drift',
+          name: 'Drift',
+          tagline: 'Invalid highlight test.',
+          prefix: '',
+          role: 'Test Bot',
+          version: null,
+          updatedAt: '2027-01-10T00:00:00Z',
+          links: {
+            developer: 'https://discord.com/users/882310881793437737',
+            support: 'https://buymeacoffee.com/L3gEnd',
+          },
+          highlights: ['Plain string should be ignored' as unknown as { title: string; description: string }],
+          commands: [],
+        },
+      },
+      readmeModules: {},
+      termsModules: {},
+      privacyModules: {},
+    });
+
+    assert.equal(registry[0].highlights.length, 0);
   });
 });
 
 describe('commandFilter helpers', () => {
   it('lists ordered categories for each bot starting with All', () => {
-    assert.deepEqual(getCategoriesForBot(BOT_COMMANDS, 'luca'), ['All', 'General', 'Admin', 'AI']);
+    assert.deepEqual(getCategoriesForBot(BOT_COMMANDS, 'luca'), ['All', 'General', 'Admin & Setup', 'AI']);
 
     const syntraCategories = getCategoriesForBot(BOT_COMMANDS, 'syntra');
     assert.equal(syntraCategories[0], 'All');
+    assert.ok(syntraCategories.includes('General'));
+    assert.ok(syntraCategories.includes('Admin & Setup'));
     assert.ok(syntraCategories.includes('Leveling'));
     assert.ok(syntraCategories.includes('Server Logging'));
     assert.ok(syntraCategories.includes('Counting'));
@@ -175,7 +227,7 @@ describe('commandFilter helpers', () => {
       .filter(([key]) => key !== 'All')
       .reduce((acc, [, n]) => acc + n, 0);
     assert.equal(lucaCounts.All, sumLuca);
-    assert.equal(lucaCounts.All, 11);
+    assert.equal(lucaCounts.All, 12);
   });
 });
 

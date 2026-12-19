@@ -168,6 +168,42 @@ export function LegalModal({ bots, isOpen, botId, docType, onChangeSelection, on
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
+
+            {activeBot.links.website && (
+              <a
+                href={activeBot.links.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#C5CCD9] hover:text-white"
+              >
+                Website
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
+
+            {activeBot.links.docs && (
+              <a
+                href={activeBot.links.docs}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#C5CCD9] hover:text-white"
+              >
+                Docs
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
+
+            {activeBot.links.status && (
+              <a
+                href={activeBot.links.status}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-[#C5CCD9] hover:text-white"
+              >
+                Status
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         </div>
       </div>

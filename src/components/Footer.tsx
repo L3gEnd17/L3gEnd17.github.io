@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { BotId, BotRecord, DEVELOPER_PROFILE, LegalDocType } from '../data/botTypes';
+import { formatNameList } from '../utils/layout';
 
 interface FooterProps {
   bots: readonly BotRecord[];
@@ -7,7 +8,7 @@ interface FooterProps {
 }
 
 export function Footer({ bots, onOpenLegal }: FooterProps) {
-  const botSummary = bots.map((b) => b.name).join(' & ');
+  const botSummary = formatNameList(bots.map((b) => b.name));
 
   return (
     <footer className="bg-[#090A0F] py-12">

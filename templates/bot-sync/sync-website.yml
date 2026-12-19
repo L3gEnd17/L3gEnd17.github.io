@@ -1,0 +1,59 @@
+name: Sync Website Data
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "README.md"
+      - "scripts/export_site_data.py"
+      - "legal/**"
+      - "cogs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BOT_ID: "my-bot" # Replace with your lowercase folder name under src/data/bots/
+  WEBSITE_REPO: "L3gEnd17/L3gEnd17.github.io"
+  WEBSITE_BRANCH: "main"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout bot repository
+        uses: actions/checkout@v5
+
+      - name: Checkout website repository
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.WEBSITE_REPO }}
+          ref: ${{ env.WEBSITE_BRANCH }}
+          token: ${{ secrets.WEBSITE_SYNC_TOKEN }}
+          path: website-repo
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Export bot site data
+        run: python scripts/export_site_data.py --out "website-repo/src/data/bots/${BOT_ID}"
+
+      - name: Validate exported bot data against canonical schema
+        run: python website-repo/schema/validate_bot_export.py "website-repo/src/data/bots/${BOT_ID}"
+
+      - name: Commit and push validated export
+        working-directory: website-repo
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "src/data/bots/${BOT_ID}"
+          if git diff --cached --quiet; then
+            echo "No changes to sync for ${BOT_ID}."
+            exit 0
+          fi
+          git commit -m "chore(sync): update ${BOT_ID} bot export"
+          git push origin "${WEBSITE_BRANCH}"

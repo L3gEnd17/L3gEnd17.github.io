@@ -75,7 +75,7 @@ export function CommandExplorer({ bots, selectedBot, onSelectBot }: CommandExplo
   if (!activeBot) return null;
 
   return (
-    <section id="commands" className="border-b border-white/[0.08] py-20 sm:py-24">
+    <section id="commands" className="scroll-mt-20 border-b border-white/[0.08] py-20 sm:py-24">
       <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -107,7 +107,10 @@ export function CommandExplorer({ bots, selectedBot, onSelectBot }: CommandExplo
                     isSelected ? ACTIVE_TAB_STYLE[bot.accent] : 'text-[#A1A8BD] hover:text-white'
                   }`}
                 >
-                  {bot.name} <span className="font-mono text-xs opacity-80">({bot.prefix})</span>
+                  {bot.name}{' '}
+                  <span className="font-mono text-xs opacity-80">
+                    ({bot.prefix.trim() || '/'})
+                  </span>
                 </button>
               );
             })}
@@ -188,7 +191,9 @@ export function CommandExplorer({ bots, selectedBot, onSelectBot }: CommandExplo
                         <tr key={cmd.id} className="align-top transition-colors hover:bg-white/[0.02]">
                           <td className="py-4 pr-4">
                             <code className="block font-mono text-sm font-semibold text-white">{cmd.name}</code>
-                            <span className="mt-1 block font-mono text-xs text-[#7F879E]">Prefix: {cmd.prefix}</span>
+                            <span className="mt-1 block font-mono text-xs text-[#7F879E]">
+                              {activeBot.prefix.trim() ? `Prefix: ${cmd.prefix}` : 'Slash command'}
+                            </span>
                           </td>
                           <td className="py-4 pr-4 text-xs font-medium whitespace-nowrap text-[#D7DCE8]">
                             {cmd.category}

@@ -1,6 +1,8 @@
 import { ArrowDownRight, ArrowUpRight, Bot, Coffee, Layers, Sparkles } from 'lucide-react';
 import { BotAccent, BotId, BotRecord, DEVELOPER_PROFILE } from '../data/botTypes';
 
+import { formatPrefixBadge } from '../utils/layout';
+
 interface HeroProps {
   bots: readonly BotRecord[];
   onSelectBotFocus: (botId: BotId) => void;
@@ -48,8 +50,9 @@ function renderBotIcon(bot: BotRecord, className: string) {
 }
 
 export function Hero({ bots, onSelectBotFocus }: HeroProps) {
-  const firstBot = bots[0];
-  const secondBot = bots[1];
+  const totalCommands = bots.reduce((sum, bot) => sum + bot.commands.length, 0);
+  const hasPrefixBots = bots.some((bot) => bot.prefix.trim().length > 0);
+  const interfaceSummary = hasPrefixBots ? 'Hybrid / & Prefix' : 'Slash / only';
 
   return (
     <section className="relative overflow-hidden border-b border-white/[0.08] py-16 sm:py-24">
@@ -71,10 +74,31 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
 
             <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#A8B0C4] sm:text-lg">
               Independent software developer engineering high-uptime{' '}
-              <span className="font-medium text-white">discord.py</span> and PostgreSQL systems—from multimodal AI
-              companionship in <span className="font-medium text-indigo-300">{firstBot?.name ?? 'Luca'}</span> to
-              modular community infrastructure in{' '}
-              <span className="font-medium text-sky-300">{secondBot?.name ?? '§YNTRA'}</span>.
+              <span className="font-medium text-white">discord.py</span> and PostgreSQL systems
+              {bots.length > 0 && (
+                <>
+                  {' '}
+                  powering{' '}
+                  {bots.map((bot, idx) => {
+                    const styles = ACCENT_CARD_STYLES[bot.accent];
+                    const isLast = idx === bots.length - 1;
+                    const isSecondLast = idx === bots.length - 2;
+                    return (
+                      <span key={bot.id}>
+                        <a
+                          href={`#${bot.id}-showcase`}
+                          onClick={() => onSelectBotFocus(bot.id)}
+                          className={`font-medium transition-colors ${styles.link}`}
+                        >
+                          {bot.name}
+                        </a>
+                        {!isLast && (bots.length === 2 ? ' and ' : isSecondLast ? ', and ' : ', ')}
+                      </span>
+                    );
+                  })}
+                </>
+              )}
+              .
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -108,7 +132,7 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
             </div>
           </div>
 
-          <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.08] pt-6">
+          <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-white/[0.08] pt-6 sm:grid-cols-3">
             <div>
               <dt className="text-xs font-medium text-[#7F879E]">Active Systems</dt>
               <dd className="mt-1 font-display text-lg font-semibold text-white sm:text-xl">
@@ -116,12 +140,14 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
               </dd>
             </div>
             <div>
+              <dt className="text-xs font-medium text-[#7F879E]">Indexed Commands</dt>
+              <dd className="mt-1 font-display text-lg font-semibold text-white tabular-nums sm:text-xl">
+                {totalCommands} {totalCommands === 1 ? 'Command' : 'Commands'}
+              </dd>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
               <dt className="text-xs font-medium text-[#7F879E]">Core Stack</dt>
               <dd className="mt-1 font-mono text-sm font-medium text-[#D7DCE8] sm:text-base">Python · PostgreSQL</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-[#7F879E]">Command Interface</dt>
-              <dd className="mt-1 font-mono text-sm font-medium text-[#D7DCE8] sm:text-base">Slash / · Prefix</dd>
             </div>
           </dl>
         </div>
@@ -132,13 +158,13 @@ export function Hero({ bots, onSelectBotFocus }: HeroProps) {
               <span className="font-mono text-xs font-medium tracking-wide text-[#8C95AD] uppercase">
                 Featured Projects
               </span>
-              <span className="font-mono text-xs text-[#7F879E]">Hybrid / &amp; Prefix</span>
+              <span className="font-mono text-xs text-[#7F879E]">{interfaceSummary}</span>
             </div>
 
             <div className="mt-5 space-y-4">
               {bots.map((bot) => {
                 const styles = ACCENT_CARD_STYLES[bot.accent];
-                const prefixBadge = [bot.prefix.trim(), '/'].filter(Boolean).join(' · ');
+                const prefixBadge = formatPrefixBadge(bot.prefix);
                 return (
                   <div key={bot.id} className={`rounded-xl border ${styles.border} bg-[#151826] p-4`}>
                     <div className="flex items-start justify-between gap-3">

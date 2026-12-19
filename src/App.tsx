@@ -68,7 +68,7 @@ export default function App() {
         <Hero bots={BOTS} onSelectBotFocus={setSelectedBot} />
         <BotShowcase bots={BOTS} onExploreCommands={handleExploreCommands} onOpenLegal={openLegal} />
         <CommandExplorer bots={BOTS} selectedBot={selectedBot} onSelectBot={setSelectedBot} />
-        <SupportSection />
+        <SupportSection bots={BOTS} />
       </main>
 
       <Footer bots={BOTS} onOpenLegal={openLegal} />

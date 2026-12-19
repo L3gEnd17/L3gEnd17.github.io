@@ -3,14 +3,20 @@ import { BotMetaJson, BotRecord, DEVELOPER_PROFILE } from './botTypes';
 
 export type {
   BotAccent,
+  BotChangelogEntry,
   BotCommand,
   BotCommandInput,
+  BotCommandScope,
+  BotFaqItem,
   BotHighlight,
   BotId,
+  BotIntegration,
   BotLinks,
   BotMetaJson,
+  BotPermissions,
   BotReaction,
   BotRecord,
+  BotStat,
   LegalDocType,
 } from './botTypes';
 export { DEVELOPER_PROFILE };

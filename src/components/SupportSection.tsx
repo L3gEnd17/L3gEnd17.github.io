@@ -1,9 +1,19 @@
 import { ArrowUpRight, Coffee } from 'lucide-react';
-import { DEVELOPER_PROFILE } from '../data/botTypes';
+import { BotRecord, DEVELOPER_PROFILE } from '../data/botTypes';
+import { formatProseNameList } from '../utils/layout';
 
-export function SupportSection() {
+interface SupportSectionProps {
+  bots: readonly BotRecord[];
+}
+
+export function SupportSection({ bots }: SupportSectionProps) {
+  const botListLabel = formatProseNameList(bots.map((bot) => bot.name));
+  const botListLead = botListLabel ? botListLabel[0].toUpperCase() + botListLabel.slice(1) : '';
+  const supportHost = DEVELOPER_PROFILE.coffeeUrl.replace(/^https?:\/\//, '');
+  const verb = bots.length === 1 ? 'is' : 'are';
+
   return (
-    <section id="support" className="border-b border-white/[0.08] py-20 sm:py-24">
+    <section id="support" className="scroll-mt-20 border-b border-white/[0.08] py-20 sm:py-24">
       <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="flex flex-col justify-between gap-8 rounded-2xl border border-amber-400/20 bg-[#11131C] p-7 sm:p-10 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
@@ -12,10 +22,16 @@ export function SupportSection() {
               Keep the bots fast, online, and ad-free.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#A8B0C4] sm:text-base">
-              Both <span className="font-medium text-white">Luca</span> and{' '}
-              <span className="font-medium text-white">§YNTRA</span> are developed and maintained independently without
-              paywalls or ad clutter. Optional contributions help cover cloud hosting, PostgreSQL database storage, and
-              third-party AI &amp; voice API usage.
+              {botListLead ? (
+                <>
+                  <span className="font-medium text-white">{botListLead}</span> {verb} developed and maintained
+                  independently without paywalls or ad clutter.
+                </>
+              ) : (
+                <>All bots are developed and maintained independently without paywalls or ad clutter.</>
+              )}{' '}
+              Optional contributions help cover cloud hosting, PostgreSQL database storage, and third-party AI &amp;
+              voice API usage.
             </p>
           </div>
 
@@ -30,7 +46,7 @@ export function SupportSection() {
               Buy Me a Coffee
               <ArrowUpRight className="h-4 w-4" />
             </a>
-            <span className="text-xs text-[#7F879E]">Optional support via buymeacoffee.com/L3gEnd</span>
+            <span className="text-xs text-[#7F879E]">Optional support via {supportHost}</span>
           </div>
         </div>
       </div>

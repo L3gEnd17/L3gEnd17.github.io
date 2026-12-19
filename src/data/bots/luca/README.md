@@ -6,7 +6,7 @@ An AI-powered Discord companion built with `discord.py`, multi-provider LLM fall
 
 ## Features
 
-- **Resilient Multi-Model Routing & Failover:** Primary model chains across Google Gemini & Mistral with automatic backup API-key rotation, per-tier time budgets, and early fallback to `gemini-3.5-flash-lite` so replies never stall silently.
+- **Resilient Multi-Model Routing & Failover:** Primary model chains across Google Gemini, Gemma & NVIDIA NIM with automatic backup API-key rotation, timeout jump to `gemini-3.5-flash-lite`, and per-model cooldowns so replies never stall silently.
 - **Context-Aware Auto-Respond:** Uses Gemini Decisions to weigh conversation history, reply targets, timestamps, and creator notes/plans before chiming in naturally—or stays quiet when asked to stop or while asleep.
 - **Multimodal Understanding & Search:** Reads attached or linked images, videos, audio clips, PDFs/CSVs/text files, and runs Google Search grounding when relevant.
 - **Voice Replies:** Optional text-to-speech responses via ElevenLabs (`eleven-v3`, `eleven-multilingual-v2`) and Gemini Live TTS (`gemini-3.1-flash-live-preview`).

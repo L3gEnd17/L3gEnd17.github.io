@@ -5,6 +5,7 @@
   "prefix": "la ",
   "role": "Personal Project",
   "version": "1.0.0",
+  "updatedAt": "2026-12-19T17:15:22Z",
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
     "support": "https://buymeacoffee.com/L3gEnd"
@@ -24,7 +25,7 @@
     },
     {
       "title": "Voice Replies",
-      "description": "Optional text-to-speech responses via ElevenLabs (eleven-v3, eleven-multilingual-v2) and Gemini Live TTS (gemini-3.1-flash-live-preview)."
+      "description": "Optional text-to-speech responses via ElevenLabs (eleven-v3, eleven-multilingual-v2) and Gemini TTS / Live (gemini-3.8-flash-tts, gemini-3.8-flash-lite-tts, gemini-4-live)."
     },
     {
       "title": "Server & Personal Emojis / Stickers",
@@ -43,68 +44,74 @@
     {
       "name": "/help",
       "category": "General",
-      "scope": "All",
-      "description": "List available bot commands"
+      "scope": "Global",
+      "description": "List available bot commands."
     },
     {
       "name": "/hello",
       "category": "General",
-      "scope": "All",
-      "description": "Greet Luca"
+      "scope": "Global",
+      "description": "Greet Luca."
     },
     {
       "name": "/ping",
       "category": "General",
-      "scope": "All",
-      "description": "Check bot latency"
+      "scope": "Global",
+      "description": "Check bot latency."
     },
     {
       "name": "/setup",
-      "category": "Admin",
-      "scope": "Manage Server",
-      "description": "Initialize bot features for a server or DM"
+      "category": "Admin & Setup",
+      "scope": "Server",
+      "description": "Initialize bot features for a server or DM."
     },
     {
       "name": "/reset",
-      "category": "Admin",
-      "scope": "Manage Server",
-      "description": "Wipe stored data & memory for the current server or DM"
+      "category": "Admin & Setup",
+      "scope": "Server",
+      "description": "Wipe stored data & memory for the current server or DM."
+    },
+    {
+      "name": "/ai help",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "List available AI commands."
     },
     {
       "name": "/ai addchannel",
       "category": "AI",
-      "scope": "Manage Channels",
-      "description": "Enable Luca in the current channel"
+      "scope": "Channel",
+      "description": "Enable Luca in the current channel."
     },
     {
       "name": "/ai removechannel",
       "category": "AI",
-      "scope": "Manage Channels",
-      "description": "Disable Luca and delete channel memory"
+      "scope": "Channel",
+      "description": "Disable Luca and delete channel memory."
     },
     {
       "name": "/ai autorespond",
       "category": "AI",
-      "scope": "Manage Channels",
-      "description": "Toggle smart auto-respond (on / off)"
+      "scope": "Channel",
+      "description": "Toggle smart auto-respond (on / off)."
     },
     {
       "name": "/ai filter",
       "category": "AI",
-      "scope": "Manage Channels",
-      "description": "Toggle content filter (enable / disable)"
+      "scope": "Channel",
+      "description": "Toggle content filter (enable / disable)."
     },
     {
       "name": "/ai asterisks",
       "category": "AI",
-      "scope": "Manage Channels",
-      "description": "Toggle *action* formatting (on / off)"
+      "scope": "Channel",
+      "description": "Toggle *action* formatting (on / off)."
     },
     {
       "name": "/ai whisper",
       "category": "AI",
-      "scope": "Manage Channels",
-      "description": "Inject a one-time instruction for Luca's next reply"
+      "scope": "Channel",
+      "description": "Inject a one-time instruction for Luca's next reply."
     }
   ],
   "reactions": [
@@ -120,6 +127,5 @@
       "emoji": "🗑️",
       "description": "Delete Luca's message and re-sync memory"
     }
-  ],
-  "updatedAt": "2026-12-19T16:02:06Z"
+  ]
 }

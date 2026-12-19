@@ -5,7 +5,7 @@
   "prefix": "fs",
   "role": "§tarVerse Community Bot",
   "version": "1.0.0",
-  "updatedAt": "2026-12-18T18:21:29Z",
+  "updatedAt": "2026-12-19T16:42:56Z",
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
     "community": "https://discord.gg/g4KfDM25pM",
@@ -89,7 +89,7 @@
       "description": "View level role rewards."
     },
     {
-      "name": "/level boosters",
+      "name": "/level multipliers",
       "category": "Leveling",
       "scope": "Server",
       "description": "View active XP multipliers."
@@ -347,7 +347,7 @@
       "description": "View server boost progress, boosters, tier perks & quick actions."
     },
     {
-      "name": "/boost boosters",
+      "name": "/boost list",
       "category": "Server Boosts",
       "scope": "Server",
       "description": "View all members currently boosting this server."
@@ -375,6 +375,12 @@
       "category": "Server Boosts",
       "scope": "Server",
       "description": "Set or clear the public boost announcement channel."
+    },
+    {
+      "name": "/boost banner",
+      "category": "Server Boosts",
+      "scope": "Server",
+      "description": "Set or clear the public boost banner image or GIF URL."
     },
     {
       "name": "/boost test",
@@ -506,7 +512,7 @@
       "name": "/count setrole",
       "category": "Counting",
       "scope": "Channel",
-      "description": "Set failure role for this channel."
+      "description": "Set or clear the failure role for this channel."
     },
     {
       "name": "/count removerole",
@@ -662,7 +668,7 @@
       "name": "/birthday setrole",
       "category": "Birthdays",
       "scope": "Channel",
-      "description": "Set an optional alert role to ping on birthday announcements."
+      "description": "Set or clear the alert role to ping on birthday announcements."
     },
     {
       "name": "/birthday removerole",
@@ -728,7 +734,7 @@
       "name": "/yt setrole",
       "category": "YouTube Alerts",
       "scope": "Channel",
-      "description": "Set the alert role to ping for YouTube uploads."
+      "description": "Set or clear the alert role to ping for YouTube uploads."
     },
     {
       "name": "/yt removerole",

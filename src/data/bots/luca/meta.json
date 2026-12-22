@@ -1,0 +1,158 @@
+{
+  "id": "luca",
+  "name": "Luca",
+  "tagline": "An AI-powered Discord companion built with discord.py, multi-provider LLM fallback, multimodal understanding, voice synthesis, and persistent PostgreSQL memory.",
+  "prefix": "la",
+  "role": "Personal Project",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-22",
+  "links": {
+    "developer": "https://discord.com/users/882310881793437737",
+    "support": "https://buymeacoffee.com/L3gEnd",
+    "invite": "https://discord.com/oauth2/authorize?client_id=1451388799312465973&permissions=412317248576&scope=bot%20applications.commands"
+  },
+  "highlights": [
+    {
+      "title": "Resilient Multi-Model Routing & Failover",
+      "description": "Primary model chains across Google Gemini, Gemma & NVIDIA NIM with automatic backup API-key rotation, timeout jump to gemini-3.5-flash-lite, and per-model cooldowns so replies never stall silently."
+    },
+    {
+      "title": "Context-Aware Auto-Respond",
+      "description": "Uses Gemini Decisions to weigh conversation history, reply targets, timestamps, and creator notes/plans before chiming in naturally—or stays quiet when asked to stop or while asleep."
+    },
+    {
+      "title": "Multimodal Understanding & Search",
+      "description": "Reads attached or linked images, videos, audio clips, PDFs/CSVs/text files, and runs Google Search grounding when relevant."
+    },
+    {
+      "title": "Voice Replies",
+      "description": "Optional text-to-speech responses via ElevenLabs (eleven-v3, eleven-multilingual-v2) and Gemini TTS / Live (gemini-3.8-flash-tts, gemini-3.8-flash-lite-tts, gemini-4-live)."
+    },
+    {
+      "title": "Server & Personal Emojis / Stickers",
+      "description": "Uses usable custom server emojis and stickers as well as Luca's own Discord Application Emojis across both servers and DMs."
+    },
+    {
+      "title": "Rolling Conversation Memory & Handover",
+      "description": "PostgreSQL-backed per-channel memory (capped at 100 messages) with dual-database sync, per-channel locks, and active-instance lease coordination for seamless local/cloud restarts."
+    }
+  ],
+  "commands": [
+    {
+      "name": "/help",
+      "category": "General",
+      "scope": "Global",
+      "description": "List available bot commands."
+    },
+    {
+      "name": "/hello",
+      "category": "General",
+      "scope": "Global",
+      "description": "Greet Luca."
+    },
+    {
+      "name": "/ping",
+      "category": "General",
+      "scope": "Global",
+      "description": "Check bot latency."
+    },
+    {
+      "name": "/setup",
+      "category": "Admin & Setup",
+      "scope": "Server",
+      "description": "Initialize bot features for a server or DM."
+    },
+    {
+      "name": "/reset",
+      "category": "Admin & Setup",
+      "scope": "Server",
+      "description": "Wipe stored data & memory for the current server or DM."
+    },
+    {
+      "name": "/ai help",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "List available AI commands."
+    },
+    {
+      "name": "/ai addchannel",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "Enable Luca in the current channel."
+    },
+    {
+      "name": "/ai removechannel",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "Disable Luca and delete channel memory."
+    },
+    {
+      "name": "/ai autorespond",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "Toggle smart auto-respond (on / off)."
+    },
+    {
+      "name": "/ai filter",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "Toggle content filter (enable / disable)."
+    },
+    {
+      "name": "/ai asterisks",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "Toggle *action* formatting (on / off)."
+    },
+    {
+      "name": "/ai whisper",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "Inject a one-time instruction for Luca's next reply."
+    }
+  ],
+  "reactions": [
+    {
+      "emoji": "🎲",
+      "description": "Regenerate Luca's reply to the referenced message."
+    },
+    {
+      "emoji": "🔄",
+      "description": "Continue Luca's latest message."
+    },
+    {
+      "emoji": "🗑️",
+      "description": "Delete Luca's message and re-sync memory."
+    }
+  ],
+  "badges": [
+    "Slash & Prefix Commands",
+    "Multi-Provider AI",
+    "PostgreSQL"
+  ],
+  "permissions": {
+    "integer": "412317248576",
+    "scopes": [
+      "bot",
+      "applications.commands"
+    ],
+    "intents": [
+      "Message Content Intent",
+      "Server Members Intent"
+    ]
+  },
+  "integrations": [
+    {
+      "name": "Google Gemini API",
+      "description": "Primary text, multimodal understanding, voice TTS/Live, Search grounding, and auto-respond decisions."
+    },
+    {
+      "name": "NVIDIA NIM API",
+      "description": "OpenAI-compatible fallback text and multimodal models."
+    },
+    {
+      "name": "ElevenLabs API",
+      "description": "Optional text-to-speech voice responses (eleven-v3 and eleven-multilingual-v2)."
+    }
+  ]
+}

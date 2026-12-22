@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <title>L3gEnd — Indie Discord Bot Developer</title>
+    <meta
+      name="description"
+      content="Independent Discord bot developer portfolio featuring Luca (AI companion) and §YNTRA (community & utility bot built for §tarVerse ✨)."
+    />
+    <meta property="og:title" content="L3gEnd — Indie Discord Bot Developer" />
+    <meta
+      property="og:description"
+      content="Explore Luca (multimodal AI Discord companion) and §YNTRA (modular community & utility bot built for §tarVerse ✨) by L3gEnd."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('l3gend-ui-theme');
+          var a = localStorage.getItem('l3gend-ui-accent');
+          var d = localStorage.getItem('l3gend-ui-density');
+          var root = document.documentElement;
+          if (t === 'light' || t === 'dim' || t === 'dark') root.dataset.theme = t;
+          else root.dataset.theme = 'dark';
+          if (a === 'blue' || a === 'violet' || a === 'emerald' || a === 'amber') root.dataset.accent = a;
+          else root.dataset.accent = 'blue';
+          if (d === 'compact' || d === 'cozy') root.dataset.density = d;
+          else root.dataset.density = 'cozy';
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-canvas text-fg antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

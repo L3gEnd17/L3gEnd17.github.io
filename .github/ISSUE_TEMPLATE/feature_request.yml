@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest a UI improvement or enhancement for L3gEnd Hub.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the improvement you would like to see in L3gEnd Hub.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Use case
+      description: Why would this change be helpful?

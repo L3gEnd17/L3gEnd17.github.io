@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>Redirecting — L3gEnd</title>
+    <script>
+      (function () {
+        var l = window.location;
+        if (!l.pathname || l.pathname === '/') return;
+        var target =
+          '/?__route=' +
+          encodeURIComponent(l.pathname) +
+          (l.search ? '&__query=' + encodeURIComponent(l.search.slice(1)) : '') +
+          l.hash;
+        l.replace(target);
+      })();
+    </script>
+  </head>
+  <body style="margin:0;background:#111215;color:#F1F3F6;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;">
+    <noscript>
+      <p style="font-size:15px;color:#A9B1BE;">JavaScript is required to view this page.</p>
+      <p style="margin-top:12px;">
+        <a href="/" style="color:#60A5FA;text-decoration:underline;font-weight:600;">Return to portfolio home</a>
+      </p>
+    </noscript>
+  </body>
+</html>

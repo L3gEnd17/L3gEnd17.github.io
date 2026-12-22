@@ -1,0 +1,29 @@
+<h1>Privacy Policy — §YNTRA (Falling Stars)</h1>
+<p><em>Last updated: December 18, 2026</em></p>
+<p>This Privacy Policy explains what data the <strong>§YNTRA</strong> (<em>Falling Stars</em>) Discord bot (&quot;the Bot&quot;) collects, how it is used, and how you can remove it.</p>
+<h2>1. Data We Store</h2>
+<p>The Bot only stores the minimum data required to operate its configured features in PostgreSQL:</p>
+<ul>
+<li><strong>Server Configurations:</strong> Guild IDs, channel IDs, role IDs, feature toggles, announcement templates, external banner/GIF URLs (such as <code>catbox.moe</code>), and filter settings (for Leveling, Server Boosts, Welcome System, Server Logging, Counting, Birthdays, YouTube notifications, and Truth or Dare).</li>
+<li><strong>Feature Progress &amp; Stats:</strong></li>
+<li><em>Server Boosts:</em> Boost/unboost announcement channel IDs, embed/text and thank-you DM message templates, banner/GIF URLs, configured booster reward role IDs, and remove-on-unboost preferences. Active boost status is read live from Discord and deduplicated in memory only (no permanent boost history archive).</li>
+<li><em>Welcome System:</em> Welcome/goodbye/rules channel IDs, join ping role IDs, auto-role IDs, custom welcome/goodbye/DM templates, banner/GIF URLs, and ignore-bots/wave-reaction preferences. Join and leave events are deduplicated in memory only.</li>
+<li><em>Leveling:</em> User IDs, XP, message counts, voice duration, reaction counts, and periodic leaderboard counters.</li>
+<li><em>Counting:</em> User IDs and counting streak statistics.</li>
+<li><em>Birthdays:</em> User IDs and user-submitted birth month/day (plus optional birth year).</li>
+<li><em>YouTube:</em> Tracked YouTube channel IDs, channel names/handles, and recently seen video IDs.</li>
+<li><em>Truth or Dare:</em> Server-created custom prompts and anonymized usage counters.</li>
+<li><strong>Server Logging:</strong> When enabled by a server administrator, message edits/deletes and server/member/voice/moderation events are forwarded directly to the administrator&#x27;s chosen Discord log channel(s). <strong>The Bot does not permanently archive message contents in its database.</strong></li>
+</ul>
+<h2>2. How Data Is Used</h2>
+<ul>
+<li>Stored data is used solely to provide and display Bot features inside Discord.</li>
+<li>We do <strong>not</strong> sell, rent, or share user or server data with third parties or advertisers.</li>
+</ul>
+<h2>3. Data Retention &amp; Deletion</h2>
+<ul>
+<li><strong>Automatic Cleanup:</strong> When the Bot is removed from a Discord server (<code>on_guild_remove</code>), all stored data and configurations for that server (including Server Boost settings, reward roles, and DM templates) are automatically deleted from the database.</li>
+<li><strong>Manual Reset:</strong> Server administrators can permanently wipe all stored server data at any time using <code>/reset</code>, or reset individual features (such as <code>/welcome reset</code>, <code>/boost reset</code>, <code>/log reset</code>, <code>/level reset</code>, or <code>/birthday remove</code>).</li>
+</ul>
+<h2>4. Contact</h2>
+<p>For privacy inquiries or manual deletion requests, contact the bot developer (<a href="https://discord.com/users/882310881793437737">**L3gEnd**</a>) via Discord or in the <a href="https://discord.gg/g4KfDM25pM">§tarVerse Discord server</a>.</p>

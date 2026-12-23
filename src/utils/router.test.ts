@@ -4,9 +4,12 @@ import { BotRecord } from '../data/botTypes';
 import {
   formatBotDocPath,
   formatBotPath,
+  formatBotSectionHash,
   formatRouteTitle,
+  getBotSwitchTarget,
   isPlainLeftClick,
   parseAppRoute,
+  parseBotSectionHash,
   resolveLegacyHashRedirect,
 } from './router';
 
@@ -155,5 +158,40 @@ describe('path-based app router', () => {
     assert.equal(isPlainLeftClick({ button: 0, metaKey: false, ctrlKey: true, shiftKey: false, altKey: false }), false);
     assert.equal(isPlainLeftClick({ button: 0, metaKey: false, ctrlKey: false, shiftKey: true, altKey: false }), false);
     assert.equal(isPlainLeftClick({ button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: true }), false);
+  });
+
+  it('parses bot section hashes and preserves section when switching bots', () => {
+    assert.equal(parseBotSectionHash(''), 'overview');
+    assert.equal(parseBotSectionHash('#overview'), 'overview');
+    assert.equal(parseBotSectionHash('#commands'), 'commands');
+    assert.equal(parseBotSectionHash('#permissions'), 'permissions');
+    assert.equal(parseBotSectionHash('#specs'), 'permissions');
+    assert.equal(parseBotSectionHash('#docs'), 'docs');
+
+    assert.equal(formatBotSectionHash('overview'), '');
+    assert.equal(formatBotSectionHash('commands'), '#commands');
+    assert.equal(formatBotSectionHash('permissions'), '#permissions');
+    assert.equal(formatBotSectionHash('docs'), '#docs');
+
+    assert.deepEqual(
+      getBotSwitchTarget('syntra', { page: 'bot', botId: 'luca' }, '#permissions'),
+      { path: '/bots/syntra', hash: '#permissions' },
+    );
+    assert.deepEqual(
+      getBotSwitchTarget('luca', { page: 'bot', botId: 'syntra' }, '#commands'),
+      { path: '/bots/luca', hash: '#commands' },
+    );
+    assert.deepEqual(
+      getBotSwitchTarget('syntra', { page: 'doc', botId: 'luca', docType: 'privacy' }, ''),
+      { path: '/bots/syntra/privacy', hash: '' },
+    );
+    assert.deepEqual(
+      getBotSwitchTarget('syntra', { page: 'doc', botId: 'luca', docType: 'readme' }, '', false),
+      { path: '/bots/syntra/terms', hash: '' },
+    );
+    assert.deepEqual(
+      getBotSwitchTarget('luca', { page: 'home' }, '#commands'),
+      { path: '/bots/luca', hash: '' },
+    );
   });
 });

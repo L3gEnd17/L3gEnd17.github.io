@@ -201,7 +201,7 @@ export function OAuthCallback({ route, bots, onNavigate }: OAuthCallbackProps) {
                 <a
                   href={`${formatBotPath(bot.id)}#commands`}
                   onClick={handleLink(formatBotPath(bot.id), '#commands')}
-                  className="mt-2 inline-flex font-mono text-xs font-medium text-accent-text hover:underline"
+                  className="mt-1.5 -ml-2 inline-flex rounded-md px-2 py-1 font-mono text-xs font-medium text-accent-text transition-colors hover:bg-accent-soft"
                 >
                   Browse all {bot.commands.length} commands
                 </a>

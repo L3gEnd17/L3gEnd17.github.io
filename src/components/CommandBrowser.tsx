@@ -1,13 +1,21 @@
 import { Check, Copy, LayoutGrid, List, Search, Terminal, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BotId, BotRecord } from '../data/botTypes';
 import { CommandViewMode } from '../utils/preferences';
 import { BotMonogram } from './BotMonogram';
+
+export interface CommandFocusSeed {
+  botId?: BotId;
+  commandId: string;
+  query?: string;
+  nonce: number;
+}
 
 interface CommandBrowserProps {
   bots: readonly BotRecord[];
   initialBot?: BotId | 'all';
   lockedBotId?: BotId;
+  focusSeed?: CommandFocusSeed | null;
   viewMode: CommandViewMode;
   onChangeViewMode: (mode: CommandViewMode) => void;
 }
@@ -18,6 +26,7 @@ export function CommandBrowser({
   bots,
   initialBot = 'all',
   lockedBotId,
+  focusSeed,
   viewMode,
   onChangeViewMode,
 }: CommandBrowserProps) {
@@ -28,12 +37,27 @@ export function CommandBrowser({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const skipLimitResetRef = useRef(false);
+
   useEffect(() => {
     if (lockedBotId) {
       setBotFilter(lockedBotId);
       setCategoryFilter('All');
     }
   }, [lockedBotId]);
+
+  useEffect(() => {
+    if (!focusSeed) return;
+    if (lockedBotId && focusSeed.botId && focusSeed.botId !== lockedBotId) return;
+    skipLimitResetRef.current = true;
+    if (!lockedBotId && focusSeed.botId) {
+      setBotFilter(focusSeed.botId);
+    }
+    setCategoryFilter('All');
+    setQuery(focusSeed.query ?? '');
+    setSelectedId(focusSeed.commandId);
+    setLimit(Number.MAX_SAFE_INTEGER);
+  }, [focusSeed, lockedBotId]);
 
   const botIndexMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -80,6 +104,10 @@ export function CommandBrowser({
   }, [scopedCommands, categoryFilter, query, botNameMap]);
 
   useEffect(() => {
+    if (skipLimitResetRef.current) {
+      skipLimitResetRef.current = false;
+      return;
+    }
     setLimit(INITIAL_LIMIT);
   }, [botFilter, categoryFilter, query]);
 
@@ -165,14 +193,14 @@ export function CommandBrowser({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter commands..."
               aria-label="Filter commands"
-              className="h-9 w-full rounded-lg border border-line bg-surface pr-8 pl-8 text-xs text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
+              className="h-9 w-full rounded-lg border border-line bg-surface pr-9 pl-8 text-xs text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear filter"
-                className="absolute top-1/2 right-2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-fg-subtle hover:text-fg"
+                className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -246,14 +274,24 @@ export function CommandBrowser({
               <span aria-hidden="true">·</span>
               <span>{selectedCommand.scope}</span>
             </div>
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <code className="font-mono text-base font-semibold text-accent-text">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <button
+                type="button"
+                onClick={() => void copyText(selectedCommand.name, `sel-slash-${selectedCommand.id}`)}
+                title="Click to copy slash command"
+                className="-mx-1.5 cursor-pointer rounded-md px-1.5 py-0.5 font-mono text-base font-semibold text-accent-text transition-colors hover:bg-accent-soft"
+              >
                 {selectedCommand.name}
-              </code>
+              </button>
               {selectedCommand.prefix && (
-                <code className="font-mono text-xs text-fg-subtle">
+                <button
+                  type="button"
+                  onClick={() => void copyText(selectedCommand.prefix, `sel-prefix-${selectedCommand.id}`)}
+                  title="Click to copy prefix command"
+                  className="cursor-pointer rounded-md px-1.5 py-0.5 font-mono text-xs text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg"
+                >
                   {selectedCommand.prefix}
-                </code>
+                </button>
               )}
             </div>
             <p className="text-sm text-fg-muted">{selectedCommand.description}</p>
@@ -314,41 +352,36 @@ export function CommandBrowser({
             const copied = copiedKey === `grid-${cmd.id}`;
             const botIdx = botIndexMap.get(cmd.bot) ?? 0;
             return (
-              <div
+              <article
                 key={cmd.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedId(cmd.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedId(cmd.id);
-                  }
-                }}
-                className={`density-card flex cursor-pointer flex-col justify-between rounded-xl border transition-colors ${
+                className={`density-card relative flex cursor-pointer flex-col justify-between rounded-xl border transition-colors ${
                   active
                     ? 'border-accent bg-accent-soft/50'
                     : 'border-line bg-surface hover:border-line-strong hover:bg-surface-hover'
                 }`}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <code className="font-mono text-[13px] font-semibold break-all text-fg">
-                      {cmd.name}
-                    </code>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void copyText(cmd.name, `grid-${cmd.id}`);
-                      }}
-                      aria-label={`Copy ${cmd.name}`}
-                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-canvas text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                      aria-pressed={active}
+                      onClick={() => setSelectedId(cmd.id)}
+                      className="block w-full cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-canvas"
                     >
-                      {copied ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3 w-3" />}
+                      <code className="block font-mono text-[13px] font-semibold break-all text-fg">
+                        {cmd.name}
+                      </code>
                     </button>
+                    <p className="mt-2 text-xs leading-relaxed text-fg-muted">{cmd.description}</p>
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-fg-muted">{cmd.description}</p>
+                  <button
+                    type="button"
+                    onClick={() => void copyText(cmd.name, `grid-${cmd.id}`)}
+                    aria-label={`Copy ${cmd.name}`}
+                    className="relative z-10 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-line bg-canvas text-fg-muted transition-colors hover:border-line-strong hover:text-fg sm:h-7 sm:w-7"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 text-ok" /> : <Copy className="h-3 w-3" />}
+                  </button>
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-fg-subtle">
@@ -361,7 +394,7 @@ export function CommandBrowser({
                     </span>
                   )}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
@@ -391,12 +424,22 @@ export function CommandBrowser({
                     }`}
                   >
                     <td className="density-row px-4 align-top">
-                      <code className="font-mono text-xs font-semibold text-fg sm:text-[13px]">
-                        {cmd.name}
-                      </code>
-                      {cmd.prefix && (
-                        <span className="block font-mono text-[11px] text-fg-subtle">{cmd.prefix}</span>
-                      )}
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedId(cmd.id);
+                        }}
+                        className="cursor-pointer rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        <code className="block font-mono text-xs font-semibold text-fg sm:text-[13px]">
+                          {cmd.name}
+                        </code>
+                        {cmd.prefix && (
+                          <span className="block font-mono text-[11px] text-fg-subtle">{cmd.prefix}</span>
+                        )}
+                      </button>
                     </td>
                     {botFilter === 'all' && (
                       <td className="density-row hidden px-4 align-top text-xs text-fg-muted md:table-cell">
@@ -420,7 +463,7 @@ export function CommandBrowser({
                           void copyText(cmd.name, `row-${cmd.id}`);
                         }}
                         aria-label={`Copy ${cmd.name}`}
-                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-line bg-canvas px-2 font-mono text-[11px] text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-line bg-canvas px-2.5 font-mono text-[11px] text-fg-muted transition-colors hover:border-line-strong hover:text-fg sm:h-7 sm:px-2"
                       >
                         {copied ? <Check className="h-3 w-3 text-ok" /> : <Copy className="h-3 w-3" />}
                         <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
@@ -446,7 +489,7 @@ export function CommandBrowser({
           <button
             type="button"
             onClick={() => setLimit(filtered.length)}
-            className="inline-flex h-9 cursor-pointer items-center px-2 text-xs text-fg-subtle hover:text-fg"
+            className="inline-flex h-9 cursor-pointer items-center rounded-lg px-3 text-xs font-medium text-fg-subtle transition-colors hover:bg-surface-hover hover:text-fg"
           >
             Show all {filtered.length}
           </button>

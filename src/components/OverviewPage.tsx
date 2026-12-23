@@ -20,9 +20,7 @@ export function OverviewPage({
   onNavigate,
 }: OverviewPageProps) {
   const totalCommands = bots.reduce((sum, bot) => sum + bot.commands.length, 0);
-  const prefixes = bots
-    .map((b) => b.prefix.trim())
-    .filter(Boolean);
+  const prefixes = bots.map((b) => b.prefix.trim()).filter(Boolean);
 
   const handleLink = (path: string, sectionHash?: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     if (!isPlainLeftClick(event)) return;
@@ -33,7 +31,7 @@ export function OverviewPage({
   return (
     <div className="density-page mx-auto w-full max-w-7xl">
       {/* Compact Workspace Header */}
-      <section className="flex flex-col justify-between gap-4 border-b border-line pb-6 md:flex-row md:items-end">
+      <section className="flex flex-col justify-between gap-4 border-b border-line pb-[var(--d-section-gap)] md:flex-row md:items-end">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">
             {DEVELOPER_PROFILE.handle}&rsquo;s Discord Bots
@@ -43,14 +41,18 @@ export function OverviewPage({
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-4 text-xs text-fg-subtle tabular-nums">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 text-xs text-fg-subtle tabular-nums">
           <span>
             <strong className="font-semibold text-fg">{bots.length}</strong> bots
           </span>
           <span aria-hidden="true">·</span>
-          <span>
+          <a
+            href="/#commands"
+            onClick={handleLink('/', '#commands')}
+            className="-mx-1 rounded px-1 py-0.5 transition-colors hover:bg-surface-hover hover:text-accent-text"
+          >
             <strong className="font-semibold text-fg">{totalCommands}</strong> commands
-          </span>
+          </a>
           {prefixes.length > 0 && (
             <>
               <span aria-hidden="true">·</span>
@@ -70,7 +72,7 @@ export function OverviewPage({
         </div>
       </section>
 
-      {/* Symmetric Bot Cards Grid (Zero mismatched clipart!) */}
+      {/* Symmetric Bot Cards Grid */}
       <section aria-label="Bots">
         <div className="density-grid grid grid-cols-1 xl:grid-cols-2">
           {bots.map((bot, idx) => {
@@ -81,7 +83,7 @@ export function OverviewPage({
             return (
               <article
                 key={bot.id}
-                className="density-card flex flex-col justify-between rounded-xl border border-line bg-surface transition-colors hover:border-line-strong"
+                className="density-card group relative flex cursor-pointer flex-col justify-between rounded-xl border border-line bg-surface transition-colors hover:border-line-strong hover:bg-surface-hover/50"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
@@ -89,7 +91,11 @@ export function OverviewPage({
                       <BotMonogram name={bot.name} index={idx} size="lg" />
                       <div className="min-w-0">
                         <h2 className="truncate text-lg font-semibold text-fg">
-                          <a href={botPath} onClick={handleLink(botPath)} className="hover:text-accent-text">
+                          <a
+                            href={botPath}
+                            onClick={handleLink(botPath)}
+                            className="transition-colors group-hover:text-accent-text after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-canvas"
+                          >
                             {bot.name}
                           </a>
                         </h2>
@@ -100,15 +106,19 @@ export function OverviewPage({
                       </div>
                     </div>
 
-                    <span className="shrink-0 font-mono text-xs text-fg-subtle tabular-nums">
+                    <a
+                      href={`${botPath}#commands`}
+                      onClick={handleLink(botPath, '#commands')}
+                      className="relative z-10 shrink-0 rounded-md px-2 py-1 font-mono text-xs text-fg-subtle tabular-nums transition-colors hover:bg-surface-hover hover:text-accent-text"
+                    >
                       {bot.commands.length} cmds
-                    </span>
+                    </a>
                   </div>
 
                   <p className="mt-4 text-sm leading-relaxed text-fg-muted">{bot.tagline}</p>
 
                   {topHighlights.length > 0 && (
-                    <dl className="mt-4 space-y-2.5 border-t border-line pt-4">
+                    <dl className="mt-4 space-y-2 border-t border-line pt-4">
                       {topHighlights.map((item) => (
                         <div key={item.title} className="min-w-0">
                           <dt className="text-xs font-medium text-fg">{item.title}</dt>
@@ -122,7 +132,7 @@ export function OverviewPage({
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative z-10 flex flex-wrap items-center gap-2">
                     <a
                       href={botPath}
                       onClick={handleLink(botPath)}
@@ -145,21 +155,28 @@ export function OverviewPage({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-fg-subtle">
-                    <span className="hidden font-mono sm:inline">
+                  <div className="relative z-10 flex items-center gap-1 text-xs text-fg-subtle">
+                    <span className="mr-1 hidden font-mono sm:inline">
                       {cleanPrefix ? `prefix ${cleanPrefix}` : 'slash only'}
                     </span>
                     <a
+                      href={`${botPath}#permissions`}
+                      onClick={handleLink(botPath, '#permissions')}
+                      className="rounded-md px-1.5 py-1 transition-colors hover:bg-surface-hover hover:text-fg"
+                    >
+                      Permissions
+                    </a>
+                    <a
                       href={formatBotDocPath(bot.id, 'terms')}
                       onClick={handleLink(formatBotDocPath(bot.id, 'terms'))}
-                      className="hover:text-fg"
+                      className="rounded-md px-1.5 py-1 transition-colors hover:bg-surface-hover hover:text-fg"
                     >
                       Terms
                     </a>
                     <a
                       href={formatBotDocPath(bot.id, 'privacy')}
                       onClick={handleLink(formatBotDocPath(bot.id, 'privacy'))}
-                      className="hover:text-fg"
+                      className="rounded-md px-1.5 py-1 transition-colors hover:bg-surface-hover hover:text-fg"
                     >
                       Privacy
                     </a>
@@ -172,7 +189,7 @@ export function OverviewPage({
       </section>
 
       {/* Cross-Bot Command Browser */}
-      <div className="space-y-4 pt-2">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Terminal className="h-4 w-4 text-accent-text" />
@@ -190,7 +207,7 @@ export function OverviewPage({
       </div>
 
       {/* Compact Docs & Support Row */}
-      <section className="density-grid grid grid-cols-1 border-t border-line pt-6 lg:grid-cols-2">
+      <section className="density-grid grid grid-cols-1 border-t border-line pt-[var(--d-section-gap)] lg:grid-cols-2">
         <div className="density-card rounded-xl border border-line bg-surface">
           <div className="flex items-center gap-2 text-sm font-semibold text-fg">
             <FileText className="h-4 w-4 text-accent-text" />
@@ -198,20 +215,36 @@ export function OverviewPage({
           </div>
           <ul className="mt-3 divide-y divide-line">
             {bots.map((bot) => (
-              <li key={bot.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
-                <span className="font-medium text-fg">{bot.name}</span>
-                <div className="flex items-center gap-3 text-fg-muted">
+              <li
+                key={bot.id}
+                className="density-row flex flex-wrap items-center justify-between gap-2 text-xs"
+              >
+                <a
+                  href={formatBotPath(bot.id)}
+                  onClick={handleLink(formatBotPath(bot.id))}
+                  className="-ml-1.5 rounded-md px-1.5 py-1 font-medium text-fg transition-colors hover:bg-surface-hover hover:text-accent-text"
+                >
+                  {bot.name}
+                </a>
+                <div className="flex flex-wrap items-center gap-1 text-fg-muted">
+                  <a
+                    href={`${formatBotPath(bot.id)}#permissions`}
+                    onClick={handleLink(formatBotPath(bot.id), '#permissions')}
+                    className="rounded-md px-2 py-1 transition-colors hover:bg-surface-hover hover:text-accent-text"
+                  >
+                    Permissions
+                  </a>
                   <a
                     href={formatBotDocPath(bot.id, 'terms')}
                     onClick={handleLink(formatBotDocPath(bot.id, 'terms'))}
-                    className="hover:text-accent-text"
+                    className="rounded-md px-2 py-1 transition-colors hover:bg-surface-hover hover:text-accent-text"
                   >
                     Terms
                   </a>
                   <a
                     href={formatBotDocPath(bot.id, 'privacy')}
                     onClick={handleLink(formatBotDocPath(bot.id, 'privacy'))}
-                    className="hover:text-accent-text"
+                    className="rounded-md px-2 py-1 transition-colors hover:bg-surface-hover hover:text-accent-text"
                   >
                     Privacy
                   </a>
@@ -219,7 +252,7 @@ export function OverviewPage({
                     <a
                       href={formatBotDocPath(bot.id, 'readme')}
                       onClick={handleLink(formatBotDocPath(bot.id, 'readme'))}
-                      className="hover:text-accent-text"
+                      className="rounded-md px-2 py-1 transition-colors hover:bg-surface-hover hover:text-accent-text"
                     >
                       README
                     </a>

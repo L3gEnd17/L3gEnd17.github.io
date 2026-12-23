@@ -24,9 +24,9 @@
           var a = localStorage.getItem('l3gend-ui-accent');
           var d = localStorage.getItem('l3gend-ui-density');
           var root = document.documentElement;
-          if (t === 'light' || t === 'dim' || t === 'dark') root.dataset.theme = t;
+          if (t === 'light' || t === 'paper' || t === 'dim' || t === 'midnight' || t === 'dark') root.dataset.theme = t;
           else root.dataset.theme = 'dark';
-          if (a === 'blue' || a === 'violet' || a === 'emerald' || a === 'amber') root.dataset.accent = a;
+          if (a === 'blue' || a === 'violet' || a === 'rose' || a === 'emerald' || a === 'cyan' || a === 'amber') root.dataset.accent = a;
           else root.dataset.accent = 'blue';
           if (d === 'compact' || d === 'cozy') root.dataset.density = d;
           else root.dataset.density = 'cozy';

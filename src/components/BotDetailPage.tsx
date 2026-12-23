@@ -11,20 +11,28 @@ import {
   ShieldCheck,
   Terminal,
 } from 'lucide-react';
-import { MouseEvent, useEffect, useState } from 'react';
+import { MouseEvent, useEffect, useMemo, useState } from 'react';
 import { BotId, BotRecord, LegalDocType } from '../data/botTypes';
-import { decodeDiscordPermissions } from '../utils/discordPermissions';
+import { decodeDiscordPermissions, PermissionCategory } from '../utils/discordPermissions';
 import { CommandViewMode } from '../utils/preferences';
-import { formatBotDocPath, isPlainLeftClick } from '../utils/router';
+import {
+  BotSectionTab,
+  formatBotDocPath,
+  formatBotPath,
+  formatBotSectionHash,
+  isPlainLeftClick,
+  parseBotSectionHash,
+} from '../utils/router';
 import { BalancedGrid } from './BalancedGrid';
 import { BotMonogram } from './BotMonogram';
-import { CommandBrowser } from './CommandBrowser';
-
-type BotTab = 'overview' | 'commands' | 'specs' | 'docs';
+import { CommandBrowser, CommandFocusSeed } from './CommandBrowser';
 
 interface BotDetailPageProps {
   botId: BotId;
   bots: readonly BotRecord[];
+  currentHash: string;
+  onChangeHash: (nextHash: string) => void;
+  focusSeed?: CommandFocusSeed | null;
   commandView: CommandViewMode;
   onChangeCommandView: (mode: CommandViewMode) => void;
   onNavigate: (path: string, sectionHash?: string) => void;
@@ -48,6 +56,9 @@ const DOC_META: Record<LegalDocType, { title: string; description: string }> = {
 export function BotDetailPage({
   botId,
   bots,
+  currentHash,
+  onChangeHash,
+  focusSeed,
   commandView,
   onChangeCommandView,
   onNavigate,
@@ -55,28 +66,40 @@ export function BotDetailPage({
   const index = bots.findIndex((item) => item.id === botId);
   const bot = index >= 0 ? bots[index] : undefined;
 
-  const [activeTab, setActiveTab] = useState<BotTab>(() => {
-    if (typeof window !== 'undefined' && window.location.hash === '#commands') {
-      return 'commands';
-    }
-    return 'overview';
-  });
+  const activeTab: BotSectionTab = parseBotSectionHash(currentHash);
   const [selectedReactionIdx, setSelectedReactionIdx] = useState(0);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [permCategoryFilter, setPermCategoryFilter] = useState<'All' | PermissionCategory>('All');
+  const [elevatedOnly, setElevatedOnly] = useState(false);
 
   useEffect(() => {
-    const syncHashTab = () => {
-      if (window.location.hash === '#commands') {
-        setActiveTab('commands');
-      } else {
-        setActiveTab('overview');
-      }
-    };
-    syncHashTab();
     setSelectedReactionIdx(0);
-    window.addEventListener('hashchange', syncHashTab);
-    return () => window.removeEventListener('hashchange', syncHashTab);
+    setPermCategoryFilter('All');
+    setElevatedOnly(false);
   }, [botId]);
+
+  const decodedPermissions = useMemo(
+    () => (bot?.permissions ? decodeDiscordPermissions(bot.permissions.integer) : null),
+    [bot?.permissions],
+  );
+
+  const elevatedCount = useMemo(
+    () => decodedPermissions?.permissions.filter((p) => p.elevated).length ?? 0,
+    [decodedPermissions],
+  );
+
+  const visiblePermissions = useMemo(() => {
+    if (!decodedPermissions?.valid) return [];
+    return decodedPermissions.permissions.filter((perm) => {
+      if (permCategoryFilter !== 'All' && perm.category !== permCategoryFilter) return false;
+      if (elevatedOnly && !perm.elevated) return false;
+      return true;
+    });
+  }, [decodedPermissions, permCategoryFilter, elevatedOnly]);
+
+  const selectTab = (tab: BotSectionTab) => {
+    onChangeHash(formatBotSectionHash(tab));
+  };
 
   const handleLink = (path: string, sectionHash?: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     if (!isPlainLeftClick(event)) return;
@@ -124,10 +147,15 @@ export function BotDetailPage({
   const docsList: LegalDocType[] = bot.readmeMarkdown ? ['terms', 'privacy', 'readme'] : ['terms', 'privacy'];
   const activeReaction = bot.reactions[selectedReactionIdx] ?? bot.reactions[0];
 
-  const tabs: ReadonlyArray<{ id: BotTab; label: string; icon: typeof Layers; count?: number }> = [
+  const tabs: ReadonlyArray<{ id: BotSectionTab; label: string; icon: typeof Layers; count?: number }> = [
     { id: 'overview', label: 'Overview', icon: Layers },
     { id: 'commands', label: 'Commands', icon: Terminal, count: bot.commands.length },
-    { id: 'specs', label: 'Permissions & Specs', icon: ShieldCheck },
+    {
+      id: 'permissions',
+      label: 'Permissions',
+      icon: ShieldCheck,
+      count: decodedPermissions?.valid ? decodedPermissions.permissions.length : undefined,
+    },
     { id: 'docs', label: 'Docs', icon: FileText, count: docsList.length },
   ];
 
@@ -140,15 +168,11 @@ export function BotDetailPage({
     { label: 'Role', value: bot.role },
   ];
 
-  const decodedPermissions = bot.permissions
-    ? decodeDiscordPermissions(bot.permissions.integer)
-    : null;
-
   return (
     <div className="density-page mx-auto w-full max-w-7xl">
       {/* Compact Workspace Header */}
-      <section className="space-y-5">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+      <section className="space-y-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <BotMonogram name={bot.name} index={index} size="lg" />
             <div className="min-w-0">
@@ -167,7 +191,7 @@ export function BotDetailPage({
                   </>
                 ) : null}
               </p>
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-fg-muted">{bot.tagline}</p>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-muted">{bot.tagline}</p>
             </div>
           </div>
 
@@ -247,36 +271,67 @@ export function BotDetailPage({
           </div>
         </div>
 
-        {/* Workspace Tab Bar */}
-        <div
-          className="flex gap-1 overflow-x-auto border-b border-line"
-          role="tablist"
-          aria-label={`${bot.name} sections`}
-        >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative -mb-px inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3.5 text-xs font-medium whitespace-nowrap transition-colors sm:text-sm ${
-                  active
-                    ? 'border-accent text-accent-text'
-                    : 'border-transparent text-fg-muted hover:border-line-strong hover:text-fg'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-                {tab.count !== undefined && (
-                  <span className="font-mono text-[11px] text-fg-subtle tabular-nums">{tab.count}</span>
-                )}
-              </button>
-            );
-          })}
+        {/* Workspace Tab Bar + Section-Preserving Bot Switcher */}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:border-b sm:border-line">
+          <div
+            className="no-scrollbar flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line sm:border-b-0"
+            role="tablist"
+            aria-label={`${bot.name} sections`}
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => selectTab(tab.id)}
+                  className={`relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3.5 text-xs font-medium whitespace-nowrap transition-colors sm:text-sm ${
+                    active
+                      ? 'border-accent text-accent-text'
+                      : 'border-transparent text-fg-muted hover:border-line-strong hover:text-fg'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && (
+                    <span className="font-mono text-[11px] text-fg-subtle tabular-nums">{tab.count}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {bots.length > 1 && (
+            <div
+              className="inline-flex w-fit items-center gap-1 rounded-lg border border-line bg-surface p-0.5 sm:mb-1.5"
+              aria-label="Switch bot while keeping this tab"
+            >
+              {bots.map((item, itemIdx) => {
+                const isActiveBot = item.id === bot.id;
+                const hash = formatBotSectionHash(activeTab);
+                const href = `${formatBotPath(item.id)}${hash}`;
+                return (
+                  <a
+                    key={item.id}
+                    href={href}
+                    onClick={handleLink(formatBotPath(item.id), hash || undefined)}
+                    aria-current={isActiveBot ? 'true' : undefined}
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActiveBot
+                        ? 'bg-surface-elevated text-fg ring-1 ring-line-strong'
+                        : 'text-fg-muted hover:text-fg'
+                    }`}
+                  >
+                    <BotMonogram name={item.name} index={itemIdx} size="xs" />
+                    <span>{item.name}</span>
+                  </a>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -307,8 +362,8 @@ export function BotDetailPage({
                 <h2 className="text-base font-semibold text-fg">Capabilities</h2>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('commands')}
-                  className="cursor-pointer text-xs font-medium text-accent-text hover:underline"
+                  onClick={() => selectTab('commands')}
+                  className="-mr-2 cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-accent-text transition-colors hover:bg-accent-soft"
                 >
                   Browse {bot.commands.length} commands
                 </button>
@@ -378,7 +433,7 @@ export function BotDetailPage({
           {bot.integrations && bot.integrations.length > 0 && (
             <section className="space-y-3">
               <h2 className="text-base font-semibold text-fg">Integrations</h2>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="density-grid grid grid-cols-1 md:grid-cols-2">
                 {bot.integrations.map((integration) => (
                   <div
                     key={integration.name}
@@ -401,7 +456,7 @@ export function BotDetailPage({
               <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
                 {bot.faq.map((entry) => (
                   <details key={entry.question} className="group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 text-sm font-medium text-fg transition-colors hover:bg-surface-hover">
+                    <summary className="density-row flex cursor-pointer list-none items-center justify-between gap-4 px-5 text-sm font-medium text-fg transition-colors hover:bg-surface-hover">
                       <span>{entry.question}</span>
                       <ChevronDown className="h-4 w-4 shrink-0 text-fg-subtle transition-transform group-open:rotate-180" />
                     </summary>
@@ -422,7 +477,7 @@ export function BotDetailPage({
                 {bot.changelog.map((entry) => (
                   <li
                     key={`${entry.version}-${entry.date}`}
-                    className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-baseline sm:gap-6"
+                    className="density-row flex flex-col gap-1 px-5 sm:flex-row sm:items-baseline sm:gap-6"
                   >
                     <div className="flex shrink-0 items-baseline gap-2.5 sm:w-44">
                       <span className="font-mono text-xs font-semibold text-accent-text">
@@ -445,12 +500,13 @@ export function BotDetailPage({
         <CommandBrowser
           bots={bots}
           lockedBotId={bot.id}
+          focusSeed={focusSeed}
           viewMode={commandView}
           onChangeViewMode={onChangeCommandView}
         />
       )}
 
-      {activeTab === 'specs' && (
+      {activeTab === 'permissions' && (
         <div className="density-stack">
           <div className="density-grid grid grid-cols-1 lg:grid-cols-2">
             {/* Metadata Ledger */}
@@ -563,66 +619,129 @@ export function BotDetailPage({
             </section>
           </div>
 
-          {/* Decoded Bitfield Breakdown */}
+          {/* Unified Balanced 2-Column Decoded Bitfield Card (Zero Empty Void) */}
           {decodedPermissions?.valid && decodedPermissions.permissions.length > 0 && (
-            <section className="density-card rounded-xl border border-line bg-surface">
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-fg">
-                    Decoded Permissions ({decodedPermissions.permissions.length})
-                  </h2>
-                  <p className="mt-0.5 text-xs text-fg-subtle">
-                    Exact flags included in integer{' '}
-                    <code className="font-mono text-fg-muted">{decodedPermissions.integer}</code>.
-                  </p>
+            <section className="overflow-hidden rounded-xl border border-line bg-surface">
+              <div className="density-card space-y-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="text-sm font-semibold text-fg">
+                      Decoded Permissions ({decodedPermissions.permissions.length})
+                    </h2>
+                    <p className="mt-0.5 text-xs text-fg-subtle">
+                      Exact flags included in integer{' '}
+                      <code className="font-mono text-fg-muted">{decodedPermissions.integer}</code>.
+                    </p>
+                  </div>
+                  {decodedPermissions.hasAdministrator && (
+                    <span className="inline-flex w-fit items-center rounded-md bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn">
+                      Includes Administrator
+                    </span>
+                  )}
                 </div>
-                {decodedPermissions.hasAdministrator && (
-                  <span className="inline-flex w-fit items-center rounded-md bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn">
-                    Includes Administrator
-                  </span>
-                )}
+
+                {/* Category & Elevation Filter Row */}
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter permissions">
+                  <button
+                    type="button"
+                    aria-pressed={permCategoryFilter === 'All'}
+                    onClick={() => setPermCategoryFilter('All')}
+                    className={`h-7 cursor-pointer rounded-md border px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                      permCategoryFilter === 'All'
+                        ? 'border-accent bg-accent-soft text-accent-text'
+                        : 'border-line bg-canvas text-fg-muted hover:border-line-strong hover:text-fg'
+                    }`}
+                  >
+                    All ({decodedPermissions.permissions.length})
+                  </button>
+
+                  {decodedPermissions.grouped.map((group) => {
+                    const active = permCategoryFilter === group.category;
+                    return (
+                      <button
+                        key={group.category}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setPermCategoryFilter(group.category)}
+                        className={`h-7 cursor-pointer rounded-md border px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                          active
+                            ? 'border-accent bg-accent-soft text-accent-text'
+                            : 'border-line bg-canvas text-fg-muted hover:border-line-strong hover:text-fg'
+                        }`}
+                      >
+                        {group.category} ({group.items.length})
+                      </button>
+                    );
+                  })}
+
+                  {elevatedCount > 0 && (
+                    <button
+                      type="button"
+                      aria-pressed={elevatedOnly}
+                      onClick={() => setElevatedOnly((prev) => !prev)}
+                      className={`ml-auto h-7 cursor-pointer rounded-md border px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                        elevatedOnly
+                          ? 'border-warn/50 bg-warn-soft text-warn'
+                          : 'border-line bg-canvas text-fg-muted hover:border-line-strong hover:text-fg'
+                      }`}
+                    >
+                      Elevated only ({elevatedCount})
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-5 columns-1 gap-[var(--d-grid-gap)] lg:columns-2">
-                {decodedPermissions.grouped.map((group) => (
-                  <div
-                    key={group.category}
-                    className="mb-[var(--d-grid-gap)] break-inside-avoid overflow-hidden rounded-lg border border-line bg-canvas"
+              {visiblePermissions.length === 0 ? (
+                <div className="border-t border-line px-5 py-8 text-center">
+                  <p className="text-xs text-fg-muted">No permissions match the selected filter.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPermCategoryFilter('All');
+                      setElevatedOnly(false);
+                    }}
+                    className="mt-2.5 inline-flex h-7 cursor-pointer items-center rounded-md border border-line-strong bg-canvas px-3 text-xs font-medium text-fg hover:bg-surface-hover"
                   >
-                    <div className="flex items-center justify-between border-b border-line bg-sidebar/60 px-3.5 py-2">
-                      <h3 className="text-xs font-semibold text-fg">{group.category}</h3>
-                      <span className="font-mono text-[11px] text-fg-subtle tabular-nums">
-                        {group.items.length}
-                      </span>
-                    </div>
-                    <ul className="divide-y divide-line">
-                      {group.items.map((perm) => (
-                        <li key={perm.flag} className="density-row flex items-start justify-between gap-3 px-3.5">
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-medium text-fg">{perm.label}</span>
-                              {perm.elevated && (
-                                <span className="rounded bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-warn">
-                                  Elevated
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-0.5 text-[11px] leading-snug text-fg-subtle">
-                              {perm.description}
-                            </p>
-                          </div>
-                          <code
-                            title={`Bit ${perm.bit} · ${perm.hex}`}
-                            className="shrink-0 font-mono text-[10px] text-fg-subtle tabular-nums"
-                          >
-                            bit {perm.bit}
-                          </code>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+                    Show all permissions
+                  </button>
+                </div>
+              ) : (
+                <ul className="grid grid-cols-1 gap-px border-t border-line bg-line md:grid-cols-2">
+                  {visiblePermissions.map((perm) => (
+                    <li
+                      key={perm.flag}
+                      className="density-row flex items-start justify-between gap-3 bg-surface px-4 transition-colors hover:bg-surface-hover/60 sm:px-5 md:last:odd:col-span-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-xs font-semibold text-fg sm:text-[13px]">
+                            {perm.label}
+                          </span>
+                          {permCategoryFilter === 'All' && (
+                            <span className="text-[11px] font-medium text-fg-subtle">
+                              {perm.category}
+                            </span>
+                          )}
+                          {perm.elevated && (
+                            <span className="rounded bg-warn-soft px-1.5 py-0.5 text-[10px] font-medium text-warn">
+                              Elevated
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-xs leading-snug text-fg-muted">
+                          {perm.description}
+                        </p>
+                      </div>
+                      <code
+                        title={`Bit ${perm.bit} · ${perm.hex}`}
+                        className="shrink-0 pt-0.5 font-mono text-[10px] text-fg-subtle tabular-nums"
+                      >
+                        bit {perm.bit}
+                      </code>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           )}
         </div>

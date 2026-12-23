@@ -1,6 +1,8 @@
 import { BotRecord, DEVELOPER_PROFILE, LegalDocType } from '../data/botTypes';
 import { LocationLike, OAuthCallbackRoute, parseCallbackRoute } from './oauthCallback';
 
+export type BotSectionTab = 'overview' | 'commands' | 'permissions' | 'docs';
+
 export type AppRoute =
   | { page: 'home' }
   | { page: 'bot'; botId: string }
@@ -25,6 +27,39 @@ export function formatBotPath(botId: string): string {
 
 export function formatBotDocPath(botId: string, docType: LegalDocType): string {
   return `/bots/${botId}/${docType}`;
+}
+
+export function parseBotSectionHash(hash: string): BotSectionTab {
+  const clean = (hash ?? '').trim().toLowerCase();
+  if (clean === '#commands') return 'commands';
+  if (clean === '#permissions' || clean === '#specs') return 'permissions';
+  if (clean === '#docs') return 'docs';
+  return 'overview';
+}
+
+export function formatBotSectionHash(tab: BotSectionTab): string {
+  return tab === 'overview' ? '' : `#${tab}`;
+}
+
+/**
+ * Returns the destination { path, hash } when switching from the current page to another bot,
+ * preserving the active section (e.g. #permissions -> #permissions, /terms -> /terms).
+ */
+export function getBotSwitchTarget(
+  targetBotId: string,
+  currentRoute: AppRoute,
+  currentHash: string,
+  hasTargetReadme = true,
+): { path: string; hash: string } {
+  if (currentRoute.page === 'bot') {
+    const tab = parseBotSectionHash(currentHash);
+    return { path: formatBotPath(targetBotId), hash: formatBotSectionHash(tab) };
+  }
+  if (currentRoute.page === 'doc') {
+    const docType = currentRoute.docType === 'readme' && !hasTargetReadme ? 'terms' : currentRoute.docType;
+    return { path: formatBotDocPath(targetBotId, docType), hash: '' };
+  }
+  return { path: formatBotPath(targetBotId), hash: '' };
 }
 
 export function parseAppRoute(location: LocationLike): AppRoute {

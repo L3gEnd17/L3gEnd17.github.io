@@ -108,14 +108,14 @@ export function BotDocPage({ botId, docType, bots, onNavigate }: BotDocPageProps
 
       <div className="density-page mx-auto w-full max-w-7xl">
         {/* Header & Doc Switcher */}
-        <header className="space-y-4 border-b border-line pb-5">
+        <header className="space-y-4 border-b border-line pb-[var(--d-section-gap)]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-fg-subtle">
                 <a
                   href={formatBotPath(bot.id)}
                   onClick={handleLink(formatBotPath(bot.id))}
-                  className="inline-flex items-center gap-1.5 font-medium text-fg-muted hover:text-accent-text"
+                  className="-ml-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-medium text-fg-muted transition-colors hover:bg-surface-hover hover:text-accent-text"
                 >
                   <BotMonogram name={bot.name} index={botIndex} size="xs" />
                   <span>{bot.name}</span>
@@ -157,30 +157,62 @@ export function BotDocPage({ botId, docType, bots, onNavigate }: BotDocPageProps
             </div>
           </div>
 
-          <nav aria-label="Bot documents" className="flex gap-1 overflow-x-auto">
-            {tabs.map((tab) => {
-              const isActive = tab === docType;
-              return (
-                <a
-                  key={tab}
-                  href={formatBotDocPath(bot.id, tab)}
-                  onClick={handleLink(formatBotDocPath(bot.id, tab))}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors ${
-                    isActive
-                      ? 'bg-accent-soft text-accent-text'
-                      : 'text-fg-muted hover:bg-surface-hover hover:text-fg'
-                  }`}
-                >
-                  {DOC_LABELS[tab]}
-                </a>
-              );
-            })}
-          </nav>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label="Bot documents" className="flex gap-1 overflow-x-auto">
+              {tabs.map((tab) => {
+                const isActive = tab === docType;
+                return (
+                  <a
+                    key={tab}
+                    href={formatBotDocPath(bot.id, tab)}
+                    onClick={handleLink(formatBotDocPath(bot.id, tab))}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-accent-soft text-accent-text'
+                        : 'text-fg-muted hover:bg-surface-hover hover:text-fg'
+                    }`}
+                  >
+                    {DOC_LABELS[tab]}
+                  </a>
+                );
+              })}
+            </nav>
+
+            {bots.length > 1 && (
+              <div
+                className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface p-0.5"
+                aria-label="Switch bot while keeping this document type"
+              >
+                {bots.map((item, itemIdx) => {
+                  const isActiveBot = item.id === bot.id;
+                  const targetDoc: LegalDocType =
+                    docType === 'readme' && !item.readmeMarkdown ? 'terms' : docType;
+                  const targetPath = formatBotDocPath(item.id, targetDoc);
+                  return (
+                    <a
+                      key={item.id}
+                      href={targetPath}
+                      onClick={handleLink(targetPath)}
+                      aria-current={isActiveBot ? 'true' : undefined}
+                      className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                        isActiveBot
+                          ? 'bg-surface-elevated text-fg ring-1 ring-line-strong'
+                          : 'text-fg-muted hover:text-fg'
+                      }`}
+                    >
+                      <BotMonogram name={item.name} index={itemIdx} size="xs" />
+                      <span>{item.name}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </header>
 
         {/* Main Reader + Optional Sticky Right TOC */}
-        <div className="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="density-grid grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_220px]">
           <article className="min-w-0 max-w-4xl rounded-xl border border-line bg-surface px-5 py-6 sm:px-8 sm:py-8">
             {parsedNodes.length > 0 ? (
               <SafeHtml nodes={parsedNodes} headingIds={headingIds} />
@@ -192,13 +224,13 @@ export function BotDocPage({ botId, docType, bots, onNavigate }: BotDocPageProps
           {toc.length > 1 && (
             <aside className="hidden xl:sticky xl:top-20 xl:block xl:self-start">
               <p className="text-[11px] font-medium text-fg-subtle">On this page</p>
-              <ol className="mt-2.5 space-y-1.5 border-l border-line pl-3">
+              <ol className="mt-2.5 space-y-0.5 border-l border-line pl-2">
                 {toc.map((entry) => (
                   <li key={entry.id}>
                     <a
                       href={`#${entry.id}`}
-                      className={`block text-xs leading-snug text-fg-muted transition-colors hover:text-accent-text ${
-                        entry.level === 3 ? 'pl-2.5 text-[11px]' : 'font-medium'
+                      className={`block rounded-md px-2 py-1 text-xs leading-snug text-fg-muted transition-colors hover:bg-surface-hover hover:text-accent-text ${
+                        entry.level === 3 ? 'pl-4 text-[11px]' : 'font-medium'
                       }`}
                     >
                       {entry.text}

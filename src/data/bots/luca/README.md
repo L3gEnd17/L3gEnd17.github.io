@@ -37,6 +37,7 @@ Hybrid commands support both slash commands (`/`) and prefix commands (`la `).
 | `/ai addchannel` | Channel | Enable Luca in the current channel. |
 | `/ai removechannel` | Channel | Disable Luca and delete channel memory. |
 | `/ai autorespond` | Channel | Toggle smart auto-respond (`on` / `off`). |
+| `/ai triggers` | Channel | Toggle direct trigger replies for pings, replies, and name mentions (`on` / `off`). |
 | `/ai filter` | Channel | Toggle content filter (`enable` / `disable`). |
 | `/ai asterisks` | Channel | Toggle `*action*` formatting (`on` / `off`). |
 | `/ai whisper` | Channel | Inject a one-time instruction for Luca's next reply. |

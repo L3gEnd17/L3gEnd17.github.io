@@ -5,7 +5,7 @@
   "prefix": "la",
   "role": "Personal Project",
   "version": "1.0.0",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
     "support": "https://buymeacoffee.com/L3gEnd",
@@ -91,6 +91,12 @@
       "category": "AI",
       "scope": "Channel",
       "description": "Toggle smart auto-respond (on / off)."
+    },
+    {
+      "name": "/ai triggers",
+      "category": "AI",
+      "scope": "Channel",
+      "description": "Toggle direct trigger replies for pings, replies, and name mentions (on / off)."
     },
     {
       "name": "/ai filter",

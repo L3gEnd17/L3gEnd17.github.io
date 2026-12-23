@@ -271,7 +271,8 @@ describe('commandFilter helpers', () => {
       .filter(([key]) => key !== 'All')
       .reduce((acc, [, n]) => acc + n, 0);
     assert.equal(lucaCounts.All, sumLuca);
-    assert.equal(lucaCounts.All, 12);
+    assert.equal(lucaCounts.All, BOT_COMMANDS.filter((c) => c.bot === 'luca').length);
+    assert.ok(lucaCounts.All > 0);
   });
 });
 

@@ -9,7 +9,7 @@
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
     "support": "https://buymeacoffee.com/L3gEnd",
-    "invite": "https://discord.com/oauth2/authorize?client_id=1583035497138356287&permissions=1374658489568&scope=bot%20applications.commands",
+    "invite": "https://discord.com/oauth2/authorize?client_id=1583035497138356287&permissions=1391838358774&scope=bot%20applications.commands",
     "community": "https://discord.gg/g4KfDM25pM"
   },
   "highlights": [
@@ -1206,7 +1206,7 @@
     "PostgreSQL"
   ],
   "permissions": {
-    "integer": "1374658489568",
+    "integer": "1391838358774",
     "scopes": [
       "bot",
       "applications.commands"

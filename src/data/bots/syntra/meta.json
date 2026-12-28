@@ -1,7 +1,7 @@
 {
   "id": "syntra",
   "name": "§YNTRA",
-  "tagline": "A modular Discord bot powering moderation, leveling, server boosts, welcome & goodbye systems, multi-category logging, counting games, birthdays, real-time YouTube alerts, and party games.",
+  "tagline": "A modular Discord bot powering moderation, AutoMod filtering, Anti-Raid defense, Anti-Nuke protection, leveling, server boosts, welcome & goodbye systems, multi-category logging, counting games, birthdays, real-time YouTube alerts, and party games.",
   "prefix": "fs",
   "role": "§tarVerse Community Bot",
   "version": "1.0.0",
@@ -9,7 +9,7 @@
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
     "support": "https://buymeacoffee.com/L3gEnd",
-    "invite": "https://discord.com/oauth2/authorize?client_id=1583035497138356287&permissions=1391838358774&scope=bot%20applications.commands",
+    "invite": "https://discord.com/oauth2/authorize?client_id=1583035497138356287&permissions=1392375229686&scope=bot%20applications.commands",
     "community": "https://discord.gg/g4KfDM25pM"
   },
   "highlights": [
@@ -36,6 +36,18 @@
     {
       "title": "Moderation",
       "description": "Ban/tempban (mention or ID), unban, softban, kick, warn with auto-escalations, timeout or role mute, channel lock/unlock with exact overwrite restore, slowmode, filtered purge, paginated case history, DM templates, and /mod config dashboard."
+    },
+    {
+      "title": "AutoMod",
+      "description": "Automatic message, edit, embed, and forwarded-content filtering with banned words & allowlist exceptions, invite & scam-link protection, masked-link spoofing detection, same/cross-channel spam & duplicates, caps/emoji/newline/spoiler/zalgo filters, dangerous attachment presets, new-member link/file gating, channel modes with thread inheritance, starter presets, dry-run /automod test, /mod escalation integration, and /log deduplication."
+    },
+    {
+      "title": "Anti-Raid",
+      "description": "Coordinated join-wave defense with sliding-window & rolling-baseline velocity scoring, shared-invite burst detection, account-age, default-avatar, profile-rule, and Levenshtein username clustering heuristics, native Discord Incident Actions (pause invites/DMs), channel lockdown & slowmode snapshots, optional button or challenge verification gate, welcome coordination, wave cluster analysis, dry-run bulk purge, and restart-safe alert triage buttons."
+    },
+    {
+      "title": "Anti-Nuke",
+      "description": "15-vector sabotage protection against rogue admins, compromised staff, and malicious bots (mass bans/kicks, channel/role/webhook/emoji/sticker tampering, rogue bot joins, dangerous permission grants, guild updates, and self-defense) with coalesced audit-log attribution, strict Owner / Extra Owner / scoped expiring whitelist governance, safe auto-reverts, rolling structural snapshots, Quarantine role manager, and restart-safe alert recovery buttons."
     },
     {
       "title": "Server Logging",
@@ -654,6 +666,252 @@
       "description": "View all moderation commands and usage."
     },
     {
+      "name": "/automod config",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Open the interactive AutoMod dashboard and starter presets (Manage Server)."
+    },
+    {
+      "name": "/automod info",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "View AutoMod status, active rules, channel modes, and session stats (Manage Server)."
+    },
+    {
+      "name": "/automod enable",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Enable AutoMod with an optional starter preset (Manage Server)."
+    },
+    {
+      "name": "/automod disable",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Pause AutoMod while preserving all rules and lists (Manage Server)."
+    },
+    {
+      "name": "/automod preset",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Apply the Basic, Strict, or Off starter preset (Manage Server)."
+    },
+    {
+      "name": "/automod test",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Dry-run AutoMod rules against sample text without deleting or logging cases (Manage Server)."
+    },
+    {
+      "name": "/automod rule",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "List, toggle, tune thresholds/windows/cross-channel/age-gates, actions, and per-rule exemptions (Manage Server)."
+    },
+    {
+      "name": "/automod words",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Manage exact, wildcard, and regex banned words plus allowlist exceptions (Manage Server)."
+    },
+    {
+      "name": "/automod links",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Manage link allow/block domains, scam preset, invite allowlist, and file extensions (Manage Server)."
+    },
+    {
+      "name": "/automod channel",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Set per-channel modes (media_only, links_only, no_links, no_media, no_embeds, no_stickers) and thread inheritance (Manage Server)."
+    },
+    {
+      "name": "/automod ignore",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Manage global AutoMod exempt roles, ignored channels, and bot/webhook/staff bypass toggles (Manage Server)."
+    },
+    {
+      "name": "/automod reset",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Reset all AutoMod settings, lists, and channel modes with confirmation (Administrator)."
+    },
+    {
+      "name": "/automod help",
+      "category": "AutoMod",
+      "scope": "Server",
+      "description": "Show all AutoMod commands and rule options (Manage Server)."
+    },
+    {
+      "name": "/antiraid info",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "View Anti-Raid status, active Raid Mode, and protection layers (Manage Server)."
+    },
+    {
+      "name": "/antiraid config",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Open the interactive Anti-Raid configuration dashboard (Manage Server)."
+    },
+    {
+      "name": "/antiraid enable",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Enable Anti-Raid protection with an optional starter preset (Manage Server)."
+    },
+    {
+      "name": "/antiraid disable",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Pause Anti-Raid while preserving settings and custom patterns (Manage Server)."
+    },
+    {
+      "name": "/antiraid preset",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Apply a starter preset: off, balanced, or strict (Manage Server)."
+    },
+    {
+      "name": "/antiraid lockdown",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Activate emergency Raid Mode, pause invites/DMs, and optionally lock channels with slowmode (Manage Server)."
+    },
+    {
+      "name": "/antiraid unlock",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Lift Raid Mode, restore invites/DMs, and revert locked channels and slowmode (Manage Server)."
+    },
+    {
+      "name": "/antiraid verify",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Configure or post the optional in-Discord verification gate — status, setup, panel, disable (Manage Server)."
+    },
+    {
+      "name": "/antiraid wave",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Inspect recent join clusters, invite bursts, and risk breakdown (Manage Server)."
+    },
+    {
+      "name": "/antiraid purge",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Dry-run preview and bulk kick, ban, or quarantine recent raid joins (Manage Server)."
+    },
+    {
+      "name": "/antiraid quarantine",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Isolate a member using the shared Quarantine role manager with role snapshots (Manage Server)."
+    },
+    {
+      "name": "/antiraid unquarantine",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Release a member from Quarantine and restore saved roles (Manage Server)."
+    },
+    {
+      "name": "/antiraid filter",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Manage custom blocked username and display-name patterns — list, add, remove, clear (Manage Server)."
+    },
+    {
+      "name": "/antiraid reset",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Wipe all Anti-Raid settings, custom patterns, and lock snapshots with confirmation (Administrator)."
+    },
+    {
+      "name": "/antiraid help",
+      "category": "Anti-Raid",
+      "scope": "Server",
+      "description": "Show all Anti-Raid commands and usage."
+    },
+    {
+      "name": "/antinuke info",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "View Anti-Nuke status, hierarchy health, permissions, and snapshot info (Manage Server / Extra Owner / Owner)."
+    },
+    {
+      "name": "/antinuke config",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Open the interactive Anti-Nuke configuration dashboard (Manage Server / Extra Owner / Owner)."
+    },
+    {
+      "name": "/antinuke enable",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Enable Anti-Nuke protection and take an initial structural snapshot (Server Owner only)."
+    },
+    {
+      "name": "/antinuke disable",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Pause Anti-Nuke while keeping settings and whitelists (Server Owner only)."
+    },
+    {
+      "name": "/antinuke reset",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Wipe all Anti-Nuke settings, whitelists, Extra Owners, and snapshots with confirmation (Server Owner only)."
+    },
+    {
+      "name": "/antinuke owner",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "List, add, or remove Extra Owners (Server Owner only for add/remove)."
+    },
+    {
+      "name": "/antinuke whitelist",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Manage scoped, expiring Anti-Nuke whitelist entries — list, add, remove, clear (Owner / Extra Owner)."
+    },
+    {
+      "name": "/antinuke rule",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "List, toggle, tune thresholds/windows, set actions, or toggle auto-revert for any of the 15 vectors (Owner / Extra Owner)."
+    },
+    {
+      "name": "/antinuke snapshot",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Save a fresh structural snapshot of roles, channels, and permission overwrites (Owner / Extra Owner)."
+    },
+    {
+      "name": "/antinuke restore",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Restore missing roles and channels from the latest structural snapshot with confirmation (Owner / Extra Owner)."
+    },
+    {
+      "name": "/antinuke quarantine",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Strip a member's manageable roles and place them in Quarantine (Owner / Extra Owner)."
+    },
+    {
+      "name": "/antinuke unquarantine",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Remove Quarantine and restore a member's saved roles (Owner / Extra Owner)."
+    },
+    {
+      "name": "/antinuke help",
+      "category": "Anti-Nuke",
+      "scope": "Server",
+      "description": "Show all Anti-Nuke commands and security notes."
+    },
+    {
       "name": "/log config",
       "category": "Server Logging",
       "scope": "Server",
@@ -1206,7 +1464,7 @@
     "PostgreSQL"
   ],
   "permissions": {
-    "integer": "1391838358774",
+    "integer": "1392375229686",
     "scopes": [
       "bot",
       "applications.commands"

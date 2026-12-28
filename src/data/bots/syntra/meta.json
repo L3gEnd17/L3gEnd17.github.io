@@ -1,11 +1,11 @@
 {
   "id": "syntra",
   "name": "§YNTRA",
-  "tagline": "A modular Discord bot powering leveling, server boosts, welcome & goodbye systems, multi-category logging, counting games, birthdays, real-time YouTube alerts, and party games.",
+  "tagline": "A modular Discord bot powering moderation, leveling, server boosts, welcome & goodbye systems, multi-category logging, counting games, birthdays, real-time YouTube alerts, and party games.",
   "prefix": "fs",
   "role": "§tarVerse Community Bot",
   "version": "1.0.0",
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-28",
   "links": {
     "developer": "https://discord.com/users/882310881793437737",
     "support": "https://buymeacoffee.com/L3gEnd",
@@ -32,6 +32,10 @@
     {
       "title": "Welcome System",
       "description": "Customizable welcome & goodbye messages with multi-role pings, author/thumbnail modes, banners/GIFs, welcome DMs, join auto-roles, and /welcome test previews."
+    },
+    {
+      "title": "Moderation",
+      "description": "Ban/tempban (mention or ID), unban, softban, kick, warn with auto-escalations, timeout or role mute, channel lock/unlock with exact overwrite restore, slowmode, filtered purge, paginated case history, DM templates, and /mod config dashboard."
     },
     {
       "title": "Server Logging",
@@ -510,6 +514,144 @@
       "category": "Welcome System",
       "scope": "Server",
       "description": "Show all welcome commands and message placeholders."
+    },
+    {
+      "name": "/mod config",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Open the interactive moderation settings dashboard (Manage Server / Admin Role)."
+    },
+    {
+      "name": "/mod info",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "View moderation status, live stats, and quick actions."
+    },
+    {
+      "name": "/mod enable",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Enable moderation commands for this server."
+    },
+    {
+      "name": "/mod disable",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Pause moderation commands while keeping settings and cases."
+    },
+    {
+      "name": "/mod ban",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Ban a user by mention or ID with optional tempban duration and message deletion."
+    },
+    {
+      "name": "/mod unban",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Unban a user by Discord ID or ban-list autocomplete."
+    },
+    {
+      "name": "/mod softban",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Ban and immediately unban a user to purge recent messages."
+    },
+    {
+      "name": "/mod kick",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Kick a member from the server with hierarchy checks."
+    },
+    {
+      "name": "/mod warn",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Issue a warning and trigger any matching auto-escalation rules."
+    },
+    {
+      "name": "/mod warnings",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "List active warnings for a member."
+    },
+    {
+      "name": "/mod unwarn",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Remove a specific active warning by Case ID."
+    },
+    {
+      "name": "/mod clearwarns",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Clear all active warnings for a user (with confirmation)."
+    },
+    {
+      "name": "/mod mute",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Mute or time out a member using the configured mute mode."
+    },
+    {
+      "name": "/mod unmute",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Remove a timeout or muted role from a member."
+    },
+    {
+      "name": "/mod lock",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Lock a channel or thread while saving exact permission overwrites."
+    },
+    {
+      "name": "/mod unlock",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Unlock a channel or thread and restore saved permission overwrites."
+    },
+    {
+      "name": "/mod slowmode",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Set or disable channel slowmode (up to 6h)."
+    },
+    {
+      "name": "/mod purge",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Bulk delete up to 200 recent messages with optional filters (skips pins)."
+    },
+    {
+      "name": "/mod cases",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Browse paginated moderation case history."
+    },
+    {
+      "name": "/mod case",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Inspect full details for a moderation case."
+    },
+    {
+      "name": "/mod reason",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Update the reason on an existing moderation case."
+    },
+    {
+      "name": "/mod reset",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "Reset all moderation settings, cases, timers, and lock snapshots (Administrator)."
+    },
+    {
+      "name": "/mod help",
+      "category": "Moderation",
+      "scope": "Server",
+      "description": "View all moderation commands and usage."
     },
     {
       "name": "/log config",

@@ -4,8 +4,9 @@
 <h2>1. Data We Store</h2>
 <p>The Bot only stores the minimum data required to operate its configured features in PostgreSQL:</p>
 <ul>
-<li><strong>Server Configurations:</strong> Guild IDs, channel IDs, role IDs, feature toggles, announcement templates, external banner/GIF URLs (such as <code>catbox.moe</code>), and filter settings (for Leveling, Server Boosts, Welcome System, Server Logging, Counting, Birthdays, YouTube notifications, and Truth or Dare).</li>
+<li><strong>Server Configurations:</strong> Guild IDs, channel IDs, role IDs, feature toggles, announcement templates, external banner/GIF URLs (such as <code>catbox.moe</code>), and filter settings (for Moderation, Leveling, Server Boosts, Welcome System, Server Logging, Counting, Birthdays, YouTube notifications, and Truth or Dare).</li>
 <li><strong>Feature Progress &amp; Stats:</strong></li>
+<li><em>Moderation:</em> Configured mod/admin/exempt/muted role IDs, escalation rules, DM templates, moderation cases (action, target user ID/tag, moderator ID/tag, reason, timestamps, duration), active tempban/tempmute expiry timers, and temporary channel lock permission snapshots (deleted upon unlock).</li>
 <li><em>Server Boosts:</em> Boost/unboost announcement channel IDs, embed/text and thank-you DM message templates, banner/GIF URLs, configured booster reward role IDs, and remove-on-unboost preferences. Active boost status is read live from Discord and deduplicated in memory only (no permanent boost history archive).</li>
 <li><em>Welcome System:</em> Welcome/goodbye/rules channel IDs, join ping role IDs, auto-role IDs, custom welcome/goodbye/DM templates, banner/GIF URLs, and ignore-bots/wave-reaction preferences. Join and leave events are deduplicated in memory only.</li>
 <li><em>Leveling:</em> User IDs, XP, message counts, voice duration, reaction counts, and periodic leaderboard counters.</li>
@@ -23,7 +24,7 @@
 <h2>3. Data Retention &amp; Deletion</h2>
 <ul>
 <li><strong>Automatic Cleanup:</strong> When the Bot is removed from a Discord server (<code>on_guild_remove</code>), all stored data and configurations for that server (including Server Boost settings, reward roles, and DM templates) are automatically deleted from the database.</li>
-<li><strong>Manual Reset:</strong> Server administrators can permanently wipe all stored server data at any time using <code>/reset</code>, or reset individual features (such as <code>/welcome reset</code>, <code>/boost reset</code>, <code>/log reset</code>, <code>/level reset</code>, or <code>/birthday remove</code>).</li>
+<li><strong>Manual Reset:</strong> Server administrators can permanently wipe all stored server data at any time using <code>/reset</code>, or reset individual features (such as <code>/mod reset</code>, <code>/welcome reset</code>, <code>/boost reset</code>, <code>/log reset</code>, <code>/level reset</code>, or <code>/birthday remove</code>).</li>
 </ul>
 <h2>4. Contact</h2>
 <p>For privacy inquiries or manual deletion requests, contact the bot developer (<a href="https://discord.com/users/882310881793437737">**L3gEnd**</a>) via Discord or in the <a href="https://discord.gg/g4KfDM25pM">§tarVerse Discord server</a>.</p>

@@ -21,6 +21,8 @@ from typing import Any
 from urllib.parse import urlparse
 
 REQUIRED_FILES = ("meta.json", "README.md", "terms.html", "privacy.html")
+OPTIONAL_ICON_FILES = ("icon.png", "icon.webp", "icon.jpg")
+MAX_ICON_BYTES = 2 * 1024 * 1024
 
 DEFAULT_TOP_LEVEL_ORDER = (
     "id",
@@ -583,7 +585,55 @@ def validate_export(export_dir: Path, schema_path: Path | None = None) -> list[s
         if html_name in contents:
             _validate_html_file(html_name, contents[html_name], errors)
 
+    _validate_optional_icon(base, errors)
+
     return errors
+
+
+def _matches_icon_magic(filename: str, data: bytes) -> bool:
+    if filename == "icon.png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if filename == "icon.webp":
+        return len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    if filename == "icon.jpg":
+        return data.startswith(b"\xff\xd8\xff")
+    return False
+
+
+def _validate_optional_icon(base: Path, errors: list[str]) -> None:
+    present: list[str] = []
+    for filename in OPTIONAL_ICON_FILES:
+        file_path = base / filename
+        if not file_path.exists() and not file_path.is_symlink():
+            continue
+        present.append(filename)
+        resolved = file_path.resolve()
+        try:
+            resolved.relative_to(base)
+        except ValueError:
+            errors.append(f"{filename}: path escapes export directory.")
+            continue
+        if not resolved.is_file():
+            errors.append(f"{filename}: path is not a regular file.")
+            continue
+        size = resolved.stat().st_size
+        if size == 0:
+            errors.append(f"{filename}: icon file is empty.")
+            continue
+        if size > MAX_ICON_BYTES:
+            errors.append(
+                f"{filename}: icon file is {size} bytes (max {MAX_ICON_BYTES} bytes)."
+            )
+            continue
+        data = resolved.read_bytes()
+        if not _matches_icon_magic(filename, data):
+            errors.append(
+                f"{filename}: file contents do not match a valid {filename.split('.')[-1].upper()} image."
+            )
+    if len(present) > 1:
+        errors.append(
+            f"Multiple optional icon files found ({', '.join(present)}); keep only one."
+        )
 
 
 def main(argv: list[str] | None = None) -> int:

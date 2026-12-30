@@ -19,6 +19,7 @@ export interface BotGlobSources {
   readmeModules: Record<string, string>;
   termsModules: Record<string, string>;
   privacyModules: Record<string, string>;
+  iconModules?: Record<string, string>;
 }
 
 const PREFERRED_ORDER: Record<string, number> = {
@@ -240,6 +241,7 @@ export function buildBotRegistry(sources: BotGlobSources): BotRecord[] {
   const readmeById = indexByFolder(sources.readmeModules);
   const termsById = indexByFolder(sources.termsModules);
   const privacyById = indexByFolder(sources.privacyModules);
+  const iconById = sources.iconModules ? indexByFolder(sources.iconModules) : {};
 
   const rawEntries = Object.entries(metaById).sort(([idA], [idB]) => {
     const orderA = PREFERRED_ORDER[idA] ?? 100;
@@ -283,6 +285,8 @@ export function buildBotRegistry(sources: BotGlobSources): BotRecord[] {
     const extras =
       raw.extras && typeof raw.extras === 'object' && !Array.isArray(raw.extras) ? raw.extras : undefined;
 
+    const iconUrl = iconById[folderId] || iconById[id] || undefined;
+
     return {
       id,
       name: raw.name,
@@ -293,6 +297,7 @@ export function buildBotRegistry(sources: BotGlobSources): BotRecord[] {
       updatedAt,
       updatedLabel: updatedAt ? formatUpdatedAt(updatedAt) : 'Unknown',
       accent: resolveAccent(id, index),
+      ...(iconUrl ? { iconUrl } : {}),
       links: sanitizeLinks(raw.links),
       highlights,
       commands,

@@ -71,6 +71,12 @@ export function CommandBrowser({
     return map;
   }, [bots]);
 
+  const botIconMap = useMemo(() => {
+    const map = new Map<string, string | undefined>();
+    bots.forEach((b) => map.set(b.id, b.iconUrl));
+    return map;
+  }, [bots]);
+
   const scopedCommands = useMemo(() => {
     if (botFilter === 'all') return bots.flatMap((b) => b.commands);
     return bots.find((b) => b.id === botFilter)?.commands ?? [];
@@ -390,7 +396,12 @@ export function CommandBrowser({
                   </span>
                   {botFilter === 'all' && (
                     <span className="inline-flex shrink-0 items-center gap-1.5">
-                      <BotMonogram name={botNameMap.get(cmd.bot) ?? 'B'} index={botIdx} size="xs" />
+                      <BotMonogram
+                        name={botNameMap.get(cmd.bot) ?? 'B'}
+                        index={botIdx}
+                        iconUrl={botIconMap.get(cmd.bot)}
+                        size="xs"
+                      />
                     </span>
                   )}
                 </div>

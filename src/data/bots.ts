@@ -44,11 +44,20 @@ const privacyModules = import.meta.glob<string>('./bots/*/privacy.html', {
   import: 'default',
 });
 
+const iconModules = import.meta.glob<string>(
+  ['./bots/*/icon.png', './bots/*/icon.webp', './bots/*/icon.jpg'],
+  {
+    eager: true,
+    import: 'default',
+  },
+);
+
 export const BOTS: BotRecord[] = buildBotRegistry({
   metaModules,
   readmeModules,
   termsModules,
   privacyModules,
+  iconModules,
 });
 
 export const BOT_MAP: Record<string, BotRecord> = Object.fromEntries(BOTS.map((bot) => [bot.id, bot]));

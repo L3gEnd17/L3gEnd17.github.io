@@ -10,7 +10,7 @@ import { BotDocPage } from './components/BotDocPage';
 import { CommandFocusSeed } from './components/CommandBrowser';
 import { OAuthCallback } from './components/OAuthCallback';
 import { OverviewPage } from './components/OverviewPage';
-import { BOT_IDS, BOTS } from './data/bots';
+import { BOT_IDS, BOT_MAP, BOTS } from './data/bots';
 import { restoreSpaRedirect } from './utils/oauthCallback';
 import {
   applyAndPersistPreferences,
@@ -45,6 +45,23 @@ function readInitialRoute(): { route: AppRoute; hash: string } {
   };
 }
 
+const ICON_MIME_TYPES: Record<string, string> = {
+  png: 'image/png',
+  webp: 'image/webp',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+};
+
+function inferIconMimeType(url: string): string | undefined {
+  if (url.startsWith('data:image/')) {
+    const match = url.match(/^data:(image\/[a-z0-9.+-]+);/i);
+    return match ? match[1].toLowerCase() : undefined;
+  }
+  const clean = url.split(/[?#]/)[0];
+  const ext = clean.split('.').pop()?.toLowerCase();
+  return ext ? ICON_MIME_TYPES[ext] : undefined;
+}
+
 export default function App() {
   const [initial] = useState(() => readInitialRoute());
   const [route, setRoute] = useState<AppRoute>(initial.route);
@@ -58,6 +75,26 @@ export default function App() {
 
   useEffect(() => {
     document.title = formatRouteTitle(route, BOTS);
+    const activeBot =
+      route.page === 'bot' || route.page === 'doc'
+        ? BOT_MAP[route.botId]
+        : route.page === 'callback'
+          ? BOT_MAP[route.callback.botId]
+          : undefined;
+    const nextHref = activeBot?.iconUrl ?? '/favicon.png';
+    const nextMime = inferIconMimeType(nextHref);
+
+    const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (iconLink) {
+      iconLink.href = nextHref;
+      if (nextMime) iconLink.type = nextMime;
+      else iconLink.removeAttribute('type');
+    }
+
+    const appleLink = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+    if (appleLink) {
+      appleLink.href = nextHref;
+    }
   }, [route]);
 
   useEffect(() => {

@@ -174,7 +174,7 @@ export function BotDetailPage({
       <section className="space-y-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">
-            <BotMonogram name={bot.name} index={index} size="lg" />
+            <BotMonogram name={bot.name} index={index} iconUrl={bot.iconUrl} size="lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h1 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">{bot.name}</h1>
@@ -325,7 +325,7 @@ export function BotDetailPage({
                         : 'text-fg-muted hover:text-fg'
                     }`}
                   >
-                    <BotMonogram name={item.name} index={itemIdx} size="xs" />
+                    <BotMonogram name={item.name} index={itemIdx} iconUrl={item.iconUrl} size="xs" />
                     <span>{item.name}</span>
                   </a>
                 );

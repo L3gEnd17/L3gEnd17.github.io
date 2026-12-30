@@ -346,7 +346,7 @@ export function AppShell({
                       aria-current={highlightParent ? 'page' : undefined}
                       className="density-nav-item flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors hover:bg-surface-hover hover:text-fg"
                     >
-                      <BotMonogram name={bot.name} index={idx} size="xs" />
+                      <BotMonogram name={bot.name} index={idx} iconUrl={bot.iconUrl} size="xs" />
                       <span className="truncate">{bot.name}</span>
                       <span className="ml-auto font-mono text-[11px] text-fg-subtle tabular-nums">
                         {bot.commands.length}

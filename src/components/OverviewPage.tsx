@@ -88,7 +88,7 @@ export function OverviewPage({
                 <div>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <BotMonogram name={bot.name} index={idx} size="lg" />
+                      <BotMonogram name={bot.name} index={idx} iconUrl={bot.iconUrl} size="lg" />
                       <div className="min-w-0">
                         <h2 className="truncate text-lg font-semibold text-fg">
                           <a

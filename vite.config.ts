@@ -56,10 +56,22 @@ export default defineConfig(() => {
               .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
               .replace(/\s(href|src)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '');
 
-          const renderPage = (title: string, description: string, noscriptBody: string): string => {
+          const SITE_ORIGIN = 'https://l3gend17.github.io';
+          const ICON_CANDIDATES: ReadonlyArray<{ file: string; mime: string }> = [
+            { file: 'icon.png', mime: 'image/png' },
+            { file: 'icon.webp', mime: 'image/webp' },
+            { file: 'icon.jpg', mime: 'image/jpeg' },
+          ];
+
+          const renderPage = (
+            title: string,
+            description: string,
+            noscriptBody: string,
+            icon?: { href: string; ogUrl: string; mime: string },
+          ): string => {
             const safeTitle = escapeAttr(title);
             const safeDesc = escapeAttr(description);
-            return template
+            let html = template
               .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
               .replace(
                 /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
@@ -71,12 +83,32 @@ export default defineConfig(() => {
               )
               .replace(
                 /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-                `<meta property="og:description" content="${safeDesc}" />`,
+                `<meta property="og:description" content="${safeDesc}" />\n    ${
+                  icon ? `<meta property="og:image" content="${escapeAttr(icon.ogUrl)}" />` : ''
+                }`,
               )
               .replace(
                 '<div id="root"></div>',
                 `<div id="root"></div>\n    <noscript><main style="max-width:760px;margin:40px auto;padding:0 20px;line-height:1.65;">${noscriptBody}</main></noscript>`,
               );
+
+            if (icon) {
+              html = html
+                .replace(
+                  /<link\s+rel="icon"[^>]*\/?>/i,
+                  `<link rel="icon" type="${icon.mime}" href="${escapeAttr(icon.href)}" />`,
+                )
+                .replace(
+                  /<link\s+rel="apple-touch-icon"[^>]*\/?>/i,
+                  `<link rel="apple-touch-icon" href="${escapeAttr(icon.href)}" />`,
+                )
+                .replace(
+                  /<meta\s+name="twitter:card"\s+content="[^"]*"\s*\/?>/i,
+                  '<meta name="twitter:card" content="summary" />',
+                );
+            }
+
+            return html;
           };
 
           const writeRoute = (relPath: string, html: string): void => {
@@ -105,12 +137,26 @@ export default defineConfig(() => {
             const tagline = (meta.tagline || `${name} Discord bot documentation and legal pages.`).trim();
             if (!/^[a-z0-9-]+$/i.test(id)) continue;
 
+            let botIcon: { href: string; ogUrl: string; mime: string } | undefined;
+            for (const candidate of ICON_CANDIDATES) {
+              const srcIcon = path.join(botDir, candidate.file);
+              if (fs.existsSync(srcIcon)) {
+                const distIcon = path.resolve(distDir, 'bots', id, candidate.file);
+                fs.mkdirSync(path.dirname(distIcon), {recursive: true});
+                fs.copyFileSync(srcIcon, distIcon);
+                const href = `/bots/${id}/${candidate.file}`;
+                botIcon = { href, ogUrl: `${SITE_ORIGIN}${href}`, mime: candidate.mime };
+                break;
+              }
+            }
+
             writeRoute(
               `bots/${id}`,
               renderPage(
                 `${name} — L3gEnd`,
                 tagline,
                 `<h1>${escapeAttr(name)}</h1><p>${escapeAttr(tagline)}</p>`,
+                botIcon,
               ),
             );
 
@@ -123,6 +169,7 @@ export default defineConfig(() => {
                   `${name} — Terms of Service | L3gEnd`,
                   `Terms of Service for the ${name} Discord bot by L3gEnd.`,
                   termsBody,
+                  botIcon,
                 ),
               );
             }
@@ -136,6 +183,7 @@ export default defineConfig(() => {
                   `${name} — Privacy Policy | L3gEnd`,
                   `Privacy Policy for the ${name} Discord bot by L3gEnd.`,
                   privacyBody,
+                  botIcon,
                 ),
               );
             }
@@ -148,6 +196,7 @@ export default defineConfig(() => {
                   `${name} — README | L3gEnd`,
                   `Documentation and setup overview for the ${name} Discord bot by L3gEnd.`,
                   `<h1>${escapeAttr(name)} README</h1><p>${escapeAttr(tagline)}</p>`,
+                  botIcon,
                 ),
               );
             }

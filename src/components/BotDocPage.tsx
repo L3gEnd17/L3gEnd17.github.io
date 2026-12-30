@@ -117,7 +117,7 @@ export function BotDocPage({ botId, docType, bots, onNavigate }: BotDocPageProps
                   onClick={handleLink(formatBotPath(bot.id))}
                   className="-ml-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-medium text-fg-muted transition-colors hover:bg-surface-hover hover:text-accent-text"
                 >
-                  <BotMonogram name={bot.name} index={botIndex} size="xs" />
+                  <BotMonogram name={bot.name} index={botIndex} iconUrl={bot.iconUrl} size="xs" />
                   <span>{bot.name}</span>
                 </a>
                 <span aria-hidden="true">/</span>
@@ -201,7 +201,7 @@ export function BotDocPage({ botId, docType, bots, onNavigate }: BotDocPageProps
                           : 'text-fg-muted hover:text-fg'
                       }`}
                     >
-                      <BotMonogram name={item.name} index={itemIdx} size="xs" />
+                      <BotMonogram name={item.name} index={itemIdx} iconUrl={item.iconUrl} size="xs" />
                       <span>{item.name}</span>
                     </a>
                   );

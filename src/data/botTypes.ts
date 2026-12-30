@@ -109,6 +109,7 @@ export interface BotRecord {
   updatedAt: string;
   updatedLabel: string;
   accent: BotAccent;
+  iconUrl?: string;
   links: BotLinks;
   highlights: BotHighlight[];
   commands: BotCommand[];
